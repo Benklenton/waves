@@ -3,8 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>WAVES Packaging CAD Studio — Enhanced 2D Dieline & 3D Fold Editor</title>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <title>WAVES Packaging CAD Studio — Interactive 2D & 3D</title>
   <style>
     :root {
       --bg: #0c0e13;
@@ -91,6 +90,13 @@
       color: #ffb682;
     }
 
+    .btn.active-tool {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+      color: #ff9c54;
+      font-weight: 700;
+    }
+
     .btn-primary {
       background: var(--accent);
       color: #0b0d10;
@@ -112,7 +118,7 @@
     .workspace {
       flex: 1;
       display: grid;
-      grid-template-columns: 275px 1fr 305px;
+      grid-template-columns: 275px 1fr 315px;
       gap: 10px;
       padding: 10px;
       min-height: 0;
@@ -244,11 +250,13 @@
       background: #0b0d12;
       overflow: hidden;
       padding: 8px;
+      position: relative;
     }
 
     .dieline-wrap svg {
       max-width: 100%;
       max-height: 100%;
+      user-select: none;
     }
 
     .viewer3d-wrap {
@@ -256,6 +264,17 @@
       min-height: 0;
       position: relative;
       background: #0b0d12;
+    }
+
+    .viewer3d-wrap canvas {
+      width: 100% !important;
+      height: 100% !important;
+      display: block;
+      cursor: grab;
+    }
+
+    .viewer3d-wrap canvas:active {
+      cursor: grabbing;
     }
 
     .grid-2 {
@@ -314,6 +333,7 @@
       display: flex;
       align-items: center;
       gap: 8px;
+      flex-wrap: wrap;
     }
 
     .status-toast {
@@ -345,17 +365,19 @@
     <div class="brand">
       <span class="brand-dot"></span>
       <strong>WAVES Packaging CAD Studio</strong>
-      <span class="badge">HTML Enhanced v0.3</span>
+      <span class="badge">v0.4 Standalone</span>
     </div>
     <div class="toolbar">
-      <button id="btn-new" class="btn">جديد</button>
-      <button id="btn-open" class="btn">فتح WPCAD</button>
-      <button id="btn-save" class="btn btn-primary">حفظ WPCAD</button>
-      <button id="btn-import" class="btn">استيراد SVG/PDF/AI</button>
-      <button id="btn-export-svg" class="btn">تصدير SVG</button>
-      <button id="btn-export-png" class="btn">تصدير PNG</button>
-      <button id="btn-undo" class="btn">تراجع</button>
-      <button id="btn-redo" class="btn">إعادة</button>
+      <button type="button" id="btn-new" class="btn">جديد</button>
+      <button type="button" id="btn-open" class="btn">فتح WPCAD</button>
+      <button type="button" id="btn-save" class="btn btn-primary">حفظ WPCAD</button>
+      <button type="button" id="btn-import" class="btn">استيراد SVG/PDF/AI</button>
+      <button type="button" id="btn-add-rect" class="btn">+ مستطيل قص</button>
+      <button type="button" id="btn-reset-els" class="btn">إعادة ضبط العناصر</button>
+      <button type="button" id="btn-export-svg" class="btn">تصدير SVG</button>
+      <button type="button" id="btn-export-png" class="btn">تصدير PNG</button>
+      <button type="button" id="btn-undo" class="btn">تراجع</button>
+      <button type="button" id="btn-redo" class="btn">إعادة</button>
     </div>
   </header>
 
@@ -381,7 +403,7 @@
       <div class="cad-card">
         <div class="cad-card-header">
           <span>مخطط الداي كات (2D Dieline) — <strong id="active-title"></strong></span>
-          <span class="hint">اسحب أي عنصر لتحريكه · إجمالي العناصر: <strong id="el-count">0</strong></span>
+          <span class="hint">اسحب أي عنصر لتحريكه · العناصر: <strong id="el-count">0</strong></span>
         </div>
         <div id="dieline-wrap" class="dieline-wrap"></div>
       </div>
@@ -390,8 +412,8 @@
         <div class="cad-card-header">
           <span>معاينة الطي التفاعلية المغلقة (3D Preview)</span>
           <div class="fold-control">
-            <button id="btn-close-box" class="btn">إغلاق كامل 100%</button>
-            <button id="btn-open-box" class="btn">فتح 0%</button>
+            <button type="button" id="btn-close-box" class="btn">إغلاق كامل 100%</button>
+            <button type="button" id="btn-open-box" class="btn">فتح 0%</button>
             <label for="fold-slider" style="flex-direction:row;align-items:center;gap:6px;">
               نسبة الطي: <strong id="fold-val">100%</strong>
             </label>
@@ -413,7 +435,7 @@
           <label>لسان اللصق <input id="inp-glue" type="number" step="0.5" /></label>
           <label>لسان الغطاء <input id="inp-tuck" type="number" step="0.5" /></label>
         </div>
-        <button id="btn-apply-dims" class="btn btn-primary full-w">تطبيق الأبعاد</button>
+        <button type="button" id="btn-apply-dims" class="btn btn-primary full-w">تطبيق الأبعاد</button>
       </div>
 
       <div class="panel flex-grow">
@@ -656,7 +678,7 @@
         });
         return {
           width: w, height: h, creases,
-          elements: [{ id: 'cut-outer', d: `M 0 0 L ${w} 0 L ${w} ${h} L 0 ${h} Z` }]
+          elements: [{ id: 'cut-outer', d: `M 0 0 L ${w} 0 L ${w} ${h} L 0 ${h} Z`, dx: 0, dy: 0 }]
         };
       }
 
@@ -673,10 +695,10 @@
         width: xEnd,
         height: yBot,
         elements: [
-          { id: 'body-cut', d: `M ${xGlue} ${yBodyTop} L ${xEnd} ${yBodyTop} L ${xEnd} ${yBodyBot} L ${xGlue} ${yBodyBot} Z` },
-          { id: 'glue-flap-cut', d: `M ${xGlue} ${yBodyTop + 4} L ${x0} ${yBodyTop + 10} L ${x0} ${yBodyBot - 10} L ${xGlue} ${yBodyBot - 4}` },
-          { id: 'top-flap-cut', d: `M ${xGlue + 2} ${yBodyTop} L ${xGlue + 6} ${yTop} L ${xP1 - 6} ${yTop} L ${xP1 - 2} ${yBodyTop}` },
-          { id: 'bottom-flap-cut', d: `M ${xGlue + 2} ${yBodyBot} L ${xGlue + 6} ${yBot} L ${xP1 - 6} ${yBot} L ${xP1 - 2} ${yBodyBot}` }
+          { id: 'body-cut', d: `M ${xGlue} ${yBodyTop} L ${xEnd} ${yBodyTop} L ${xEnd} ${yBodyBot} L ${xGlue} ${yBodyBot} Z`, dx: 0, dy: 0 },
+          { id: 'glue-flap-cut', d: `M ${xGlue} ${yBodyTop + 4} L ${x0} ${yBodyTop + 10} L ${x0} ${yBodyBot - 10} L ${xGlue} ${yBodyBot - 4}`, dx: 0, dy: 0 },
+          { id: 'top-flap-cut', d: `M ${xGlue + 2} ${yBodyTop} L ${xGlue + 6} ${yTop} L ${xP1 - 6} ${yTop} L ${xP1 - 2} ${yBodyTop}`, dx: 0, dy: 0 },
+          { id: 'bottom-flap-cut', d: `M ${xGlue + 2} ${yBodyBot} L ${xGlue + 6} ${yBot} L ${xP1 - 6} ${yBot} L ${xP1 - 2} ${yBodyBot}`, dx: 0, dy: 0 }
         ],
         creases: [
           { id: 'glue-crease', x1: xGlue, y1: yBodyTop, x2: xGlue, y2: yBodyBot },
@@ -692,19 +714,19 @@
     function modelToSVG(model, elementsOverride = null) {
       const els = elementsOverride || model.elements || [];
       const creaseSvg = (model.creases || [])
-        .map(c => `<line data-id="${c.id}" x1="${c.x1}" y1="${c.y1}" x2="${c.x2}" y2="${c.y2}" stroke="#ff6a00" stroke-width="1.2" stroke-dasharray="5,3" />`)
+        .map(c => `<line data-crease-id="${c.id}" x1="${c.x1}" y1="${c.y1}" x2="${c.x2}" y2="${c.y2}" stroke="#ff6a00" stroke-width="1.4" stroke-dasharray="5,3" />`)
         .join('
     ');
       const pathSvg = els
         .map(el => {
-          if (el.d) return `<path data-id="${el.id}" d="${el.d}" fill="none" stroke="#e2e8f0" stroke-width="1.6" />`;
-          return `<g transform="translate(${el.dx || 0}, ${el.dy || 0})" data-id="${el.id}"><path d="${el.rawD || ''}" fill="none" stroke="#e2e8f0" stroke-width="1.6" /></g>`;
+          const pathData = el.d || el.rawD || '';
+          return `<g transform="translate(${el.dx || 0}, ${el.dy || 0})" data-el-id="${el.id}"><path d="${pathData}" fill="rgba(255,106,0,0.03)" stroke="#e2e8f0" stroke-width="1.8" /></g>`;
         })
         .join('
     ');
 
       return `<?xml version="1.0" encoding="UTF-8"?>
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="-10 -10 ${model.width + 20} ${model.height + 20}" width="${model.width}mm" height="${model.height}mm">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-12 -12 ${model.width + 24} ${model.height + 24}" width="${model.width}mm" height="${model.height}mm">
   <g id="cut-lines">${pathSvg}</g>
   <g id="crease-lines">${creaseSvg}</g>
 </svg>`;
@@ -756,202 +778,241 @@
       return imported;
     }
 
+    // عارض مجسم ثلاثي الأبعاد مدمج (Software / 2D-3D Isometric Projection Canvas بدون اعتماد خارجي)
     class BoxViewer3D {
       constructor(container) {
         this.container = container;
-        this.scene = new THREE.Scene();
-        this.scene.background = new THREE.Color(0x0b0d12);
-
-        const w = container.clientWidth || 640, h = container.clientHeight || 420;
-        this.camera = new THREE.PerspectiveCamera(42, w / h, 0.1, 2500);
-        this.renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
-        this.renderer.setSize(w, h);
-        this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
-        container.innerHTML = '';
-        container.appendChild(this.renderer.domElement);
-
-        this.scene.add(new THREE.AmbientLight(0xffffff, 0.9));
-        const dir = new THREE.DirectionalLight(0xffb37a, 1.15);
-        dir.position.set(250, 420, 300);
-        this.scene.add(dir);
-
-        const grid = new THREE.GridHelper(700, 28, 0x2c3240, 0x181c24);
-        grid.position.y = -180;
-        this.scene.add(grid);
-
-        this.boxGroup = new THREE.Group();
-        this.scene.add(this.boxGroup);
+        this.canvas = document.createElement('canvas');
+        this.ctx = this.canvas.getContext('2d');
+        this.container.innerHTML = '';
+        this.container.appendChild(this.canvas);
 
         this.faceTextures = {};
+        this.loadedImages = {};
         this.currentParams = null;
         this.foldAmount = 1.0;
 
-        this._bindOrbit(this.renderer.domElement);
+        this.rotX = 0.42;
+        this.rotY = -0.58;
+        this.zoom = 1.0;
+
+        this._bindEvents();
+        this.resize();
         window.addEventListener('resize', () => this.resize());
-        this._animate();
       }
 
-      _bindOrbit(dom) {
-        let dragging = false, prevX = 0, prevY = 0, rotX = 0.42, rotY = -0.58, dist = 520;
-        const updateCam = () => {
-          this.camera.position.set(
-            dist * Math.cos(rotX) * Math.sin(rotY),
-            dist * Math.sin(rotX),
-            dist * Math.cos(rotX) * Math.cos(rotY)
-          );
-          this.camera.lookAt(0, 0, 0);
-        };
-        updateCam();
-
-        dom.addEventListener('pointerdown', (e) => {
-          dragging = true; prevX = e.clientX; prevY = e.clientY;
-          dom.setPointerCapture(e.pointerId);
+      _bindEvents() {
+        let dragging = false, lastX = 0, lastY = 0;
+        this.canvas.addEventListener('pointerdown', (e) => {
+          dragging = true;
+          lastX = e.clientX;
+          lastY = e.clientY;
+          this.canvas.setPointerCapture(e.pointerId);
         });
-        dom.addEventListener('pointermove', (e) => {
+        this.canvas.addEventListener('pointermove', (e) => {
           if (!dragging) return;
-          rotY -= (e.clientX - prevX) * 0.008;
-          rotX = Math.max(-1.35, Math.min(1.35, rotX + (e.clientY - prevY) * 0.008));
-          prevX = e.clientX; prevY = e.clientY;
-          updateCam();
+          this.rotY += (e.clientX - lastX) * 0.012;
+          this.rotX = Math.max(-1.3, Math.min(1.3, this.rotX + (e.clientY - lastY) * 0.012));
+          lastX = e.clientX;
+          lastY = e.clientY;
+          this.render();
         });
-        dom.addEventListener('pointerup', (e) => {
+        this.canvas.addEventListener('pointerup', (e) => {
           dragging = false;
-          try { dom.releasePointerCapture(e.pointerId); } catch (_) {}
+          try { this.canvas.releasePointerCapture(e.pointerId); } catch (_) {}
         });
-        dom.addEventListener('wheel', (e) => {
+        this.canvas.addEventListener('wheel', (e) => {
           e.preventDefault();
-          dist = Math.max(140, Math.min(1400, dist + e.deltaY * 0.45));
-          updateCam();
+          this.zoom = Math.max(0.45, Math.min(2.4, this.zoom - e.deltaY * 0.001));
+          this.render();
         }, { passive: false });
       }
 
       resize() {
-        const w = this.container.clientWidth || 640, h = this.container.clientHeight || 420;
-        this.camera.aspect = w / h;
-        this.camera.updateProjectionMatrix();
-        this.renderer.setSize(w, h);
+        const w = this.container.clientWidth || 640;
+        const h = this.container.clientHeight || 340;
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        this.canvas.width = Math.max(1, Math.floor(w * dpr));
+        this.canvas.height = Math.max(1, Math.floor(h * dpr));
+        this.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        this.render();
       }
 
       setFaceTextures(textures = {}) {
         this.faceTextures = textures || {};
-        if (this.currentParams) this.updateBox(this.currentParams, this.foldAmount);
-      }
-
-      _makePanelMesh(w, h, thickness, faceKey, colorHex = 0x262c38) {
-        const geo = new THREE.BoxGeometry(w, h, Math.max(thickness, 0.8));
-        geo.translate(w / 2, 0, 0);
-        let map = null;
-        if (faceKey && this.faceTextures[faceKey]) {
-          map = new THREE.TextureLoader().load(this.faceTextures[faceKey]);
-        }
-        const mat = new THREE.MeshStandardMaterial({
-          color: map ? 0xffffff : colorHex,
-          map,
-          roughness: 0.55,
-          metalness: 0.08,
-          side: THREE.DoubleSide
+        this.loadedImages = {};
+        Object.entries(this.faceTextures).forEach(([k, src]) => {
+          if (!src) return;
+          const img = new Image();
+          img.onload = () => {
+            this.loadedImages[k] = img;
+            this.render();
+          };
+          img.src = src;
         });
-        const mesh = new THREE.Mesh(geo, mat);
-        mesh.add(new THREE.LineSegments(new THREE.EdgesGeometry(geo), new THREE.LineBasicMaterial({ color: 0xff6a00 })));
-        return mesh;
+        this.render();
       }
 
-      // في نظام الإحداثيات اليمنى (Right-handed Y-up):
-      // الطي للداخل من الحافة اليمنى للوح (x = +w) يكون بدوران سالب حول محور Y عند السير عكس عقارب الساعة من الأعلى
       updateBox(params, foldAmount = 1.0) {
         this.currentParams = params;
         this.foldAmount = foldAmount;
-        while (this.boxGroup.children.length > 0) this.boxGroup.remove(this.boxGroup.children[0]);
+        this.render();
+      }
 
-        const L = Number(params.length) || 280;
-        const W = Number(params.width) || 60;
-        const H = Number(params.height) || 315;
-        const glue = Number(params.glueFlap) || 18;
-        const tuck = Number(params.tuckFlap) || 35;
-        const thick = Number(params.thickness) || 0.5;
+      _project(x, y, z, cx, cy, scale) {
+        const cosY = Math.cos(this.rotY), sinY = Math.sin(this.rotY);
+        const x1 = x * cosY - z * sinY;
+        const z1 = x * sinY + z * cosY;
+
+        const cosX = Math.cos(this.rotX), sinX = Math.sin(this.rotX);
+        const y2 = y * cosX - z1 * sinX;
+        const z2 = y * sinX + z1 * cosX;
+
+        const persp = 700 / (700 - z2 * 0.35);
+        return {
+          x: cx + x1 * scale * persp,
+          y: cy - y2 * scale * persp,
+          z: z2
+        };
+      }
+
+      _drawQuad(p1, p2, p3, p4, fillStyle, strokeStyle = '#ff6a00', label = '', img = null) {
+        const ctx = this.ctx;
+        ctx.save();
+        ctx.beginPath();
+        ctx.moveTo(p1.x, p1.y);
+        ctx.lineTo(p2.x, p2.y);
+        ctx.lineTo(p3.x, p3.y);
+        ctx.lineTo(p4.x, p4.y);
+        ctx.closePath();
+
+        if (img) {
+          ctx.clip();
+          const minX = Math.min(p1.x, p2.x, p3.x, p4.x);
+          const minY = Math.min(p1.y, p2.y, p3.y, p4.y);
+          const maxX = Math.max(p1.x, p2.x, p3.x, p4.x);
+          const maxY = Math.max(p1.y, p2.y, p3.y, p4.y);
+          ctx.drawImage(img, minX, minY, Math.max(1, maxX - minX), Math.max(1, maxY - minY));
+        } else {
+          ctx.fillStyle = fillStyle;
+          ctx.fill();
+        }
+
+        ctx.strokeStyle = strokeStyle;
+        ctx.lineWidth = 1.6;
+        ctx.stroke();
+
+        if (label && !img) {
+          const mx = (p1.x + p2.x + p3.x + p4.x) / 4;
+          const my = (p1.y + p2.y + p3.y + p4.y) / 4;
+          ctx.fillStyle = 'rgba(238, 242, 247, 0.78)';
+          ctx.font = '11px "Segoe UI", Tahoma, sans-serif';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText(label, mx, my);
+        }
+        ctx.restore();
+      }
+
+      render() {
+        const ctx = this.ctx;
+        const w = this.container.clientWidth || 640;
+        const h = this.container.clientHeight || 340;
+        ctx.clearRect(0, 0, w, h);
+        ctx.fillStyle = '#0b0d12';
+        ctx.fillRect(0, 0, w, h);
+
+        if (!this.currentParams) return;
+        const p = this.currentParams;
+        const L = Number(p.length) || Number(p.width) || 280;
+        const W = Number(p.width) || 60;
+        const H = Number(p.height) || 315;
+        const tuck = Number(p.tuckFlap) || 0;
+        const glue = Number(p.glueFlap) || 0;
+        const f = this.foldAmount;
+
+        const maxDim = Math.max(L, W, H, 120);
+        const scale = (Math.min(w, h) * 0.44 / maxDim) * this.zoom;
+        const cx = w * 0.5;
+        const cy = h * 0.54;
 
         const foldsMap = {};
-        (params.folds || []).forEach(f => { foldsMap[f.id] = f; });
-
-        // للداخل (in) => زاوية سالبة تغلق الصندوق؛ للخارج (out) => زاوية موجبة للخارج
-        const hingeAngle = (id, fallbackDir = 'in') => {
-          const dir = (foldsMap[id]?.direction) || fallbackDir;
-          return (dir === 'out' ? 1 : -1) * (Math.PI / 2) * foldAmount;
+        (p.folds || []).forEach(item => { foldsMap[item.id] = item; });
+        const angleFor = (id, def = 'in') => {
+          const dir = foldsMap[id]?.direction || def;
+          return (dir === 'out' ? -1 : 1) * (Math.PI / 2) * f;
         };
 
-        const root = new THREE.Group();
-        root.scale.setScalar(265 / Math.max(L, W, H, 120));
+        // شبكة أرضية خفيفة
+        ctx.strokeStyle = '#181e2a';
+        ctx.lineWidth = 1;
+        for (let g = -4; g <= 4; g++) {
+          const a = this._project(g * 45, -H / 2 - 15, -180, cx, cy, scale);
+          const b = this._project(g * 45, -H / 2 - 15, 180, cx, cy, scale);
+          ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
+        }
 
-        // اللوح الأمامي (Front / L1) يبدأ من x = 0 إلى x = L
-        const p1 = this._makePanelMesh(L, H, thick, 'front', 0x2d3545);
-        p1.position.set(-L / 2, 0, W / 2);
-        root.add(p1);
+        // اللوح الأمامي (Front L1)
+        const f1 = { x: -L / 2, y: -H / 2, z: W / 2 };
+        const f2 = { x: L / 2, y: -H / 2, z: W / 2 };
+        const f3 = { x: L / 2, y: H / 2, z: W / 2 };
+        const f4 = { x: -L / 2, y: H / 2, z: W / 2 };
 
-        // حافة اللوح 1 عند x = L نحو الجانب الأيمن (W)
-        const p2Pivot = new THREE.Group();
-        p2Pivot.position.set(L, 0, 0);
-        p2Pivot.rotation.y = hingeAngle('panel-1', 'in');
-        p2Pivot.add(this._makePanelMesh(W, H, thick, 'right', 0x232936));
-        p1.add(p2Pivot);
+        // اللوح الأيمن (Right W) مطوي حول الحافة اليمنى للوح الأمامي
+        const a1 = angleFor('panel-1', 'in');
+        const r2 = { x: L / 2 + W * Math.cos(a1), y: -H / 2, z: W / 2 - W * Math.sin(a1) };
+        const r3 = { x: L / 2 + W * Math.cos(a1), y: H / 2, z: W / 2 - W * Math.sin(a1) };
 
-        // حافة اللوح 2 عند x = W نحو الوجه الخلفي (L)
-        const p3Pivot = new THREE.Group();
-        p3Pivot.position.set(W, 0, 0);
-        p3Pivot.rotation.y = hingeAngle('panel-2', 'in');
-        p3Pivot.add(this._makePanelMesh(L, H, thick, 'back', 0x2d3545));
-        p2Pivot.add(p3Pivot);
+        // اللوح الخلفي (Back L2) مطوي من نهاية اللوح الأيمن
+        const a2 = a1 + angleFor('panel-2', 'in');
+        const b2 = { x: r2.x + L * Math.cos(a2), y: -H / 2, z: r2.z - L * Math.sin(a2) };
+        const b3 = { x: r3.x + L * Math.cos(a2), y: H / 2, z: r3.z - L * Math.sin(a2) };
 
-        // حافة اللوح 3 عند x = L نحو الجانب الأيسر (W)
-        const p4Pivot = new THREE.Group();
-        p4Pivot.position.set(L, 0, 0);
-        p4Pivot.rotation.y = hingeAngle('panel-3', 'in');
-        p4Pivot.add(this._makePanelMesh(W, H, thick, 'left', 0x232936));
-        p3Pivot.add(p4Pivot);
+        // اللوح الأيسر (Left W2) مطوي من نهاية اللوح الخلفي
+        const a3 = a2 + angleFor('panel-3', 'in');
+        const l2 = { x: b2.x + W * Math.cos(a3), y: -H / 2, z: b2.z - W * Math.sin(a3) };
+        const l3 = { x: b3.x + W * Math.cos(a3), y: H / 2, z: b3.z - W * Math.sin(a3) };
 
-        // لسان اللصق متصل بالحافة اليسرى للوح الرابع (x = W في p4Pivot) ويُطوى للداخل ليُلتصق بالداخل
+        const quads = [];
+        const addQuad = (pts, color, label, faceKey) => {
+          const pPts = pts.map(pt => this._project(pt.x, pt.y, pt.z, cx, cy, scale));
+          const avgZ = pPts.reduce((s, item) => s + item.z, 0) / pPts.length;
+          quads.push({ pPts, color, label, avgZ, img: faceKey ? this.loadedImages[faceKey] : null });
+        };
+
+        addQuad([f1, f2, f3, f4], '#2a3344', 'FRONT (L)', 'front');
+        addQuad([f2, r2, r3, f3], '#202735', 'RIGHT (W)', 'right');
+        addQuad([r2, b2, b3, r3], '#283142', 'BACK (L)', 'back');
+        addQuad([b2, l2, l3, b3], '#202735', 'LEFT (W)', 'left');
+
         if (glue > 0) {
-          const gluePivot = new THREE.Group();
-          gluePivot.position.set(W, 0, 0);
-          gluePivot.rotation.y = hingeAngle('glue-crease', params.glueDirection || 'in');
-          const glueMesh = this._makePanelMesh(glue, H * 0.94, thick, 'glue', 0x4b3828);
-          gluePivot.add(glueMesh);
-          p4Pivot.add(gluePivot);
+          const aGlue = a3 + angleFor('glue-crease', p.glueDirection || 'in');
+          const g2 = { x: l2.x + glue * Math.cos(aGlue), y: -H / 2 + 4, z: l2.z - glue * Math.sin(aGlue) };
+          const g3 = { x: l3.x + glue * Math.cos(aGlue), y: H / 2 - 4, z: l3.z - glue * Math.sin(aGlue) };
+          addQuad([l2, g2, g3, l3], '#463323', 'GLUE', 'glue');
         }
 
-        // الغطاء العلوي والقاعدة السفلية على اللوح الأمامي
         if (tuck > 0) {
-          const topDir = (foldsMap['top-tuck']?.direction) || 'in';
-          const topPivot = new THREE.Group();
-          topPivot.position.set(0, H / 2, 0);
-          topPivot.rotation.x = (topDir === 'out' ? -1 : 1) * (Math.PI / 2) * foldAmount;
-          const topGeo = new THREE.BoxGeometry(L * 0.98, tuck, thick);
-          topGeo.translate(L / 2, tuck / 2, 0);
-          const topMesh = new THREE.Mesh(topGeo, new THREE.MeshStandardMaterial({ color: 0xff6a00, roughness: 0.45, side: THREE.DoubleSide }));
-          topPivot.add(topMesh);
-          p1.add(topPivot);
+          const topDir = foldsMap['top-tuck']?.direction || 'in';
+          const topAng = (topDir === 'out' ? -1 : 1) * (Math.PI / 2) * f;
+          const tz = W / 2 - tuck * Math.sin(topAng);
+          const ty = H / 2 + tuck * Math.cos(topAng);
+          addQuad([f4, f3, { x: L / 2, y: ty, z: tz }, { x: -L / 2, y: ty, z: tz }], 'rgba(255,106,0,0.45)', 'TOP');
 
-          const botDir = (foldsMap['bottom-tuck']?.direction) || 'in';
-          const botPivot = new THREE.Group();
-          botPivot.position.set(0, -H / 2, 0);
-          botPivot.rotation.x = (botDir === 'out' ? 1 : -1) * (Math.PI / 2) * foldAmount;
-          const botGeo = new THREE.BoxGeometry(L * 0.98, tuck, thick);
-          botGeo.translate(L / 2, -tuck / 2, 0);
-          const botMesh = new THREE.Mesh(botGeo, new THREE.MeshStandardMaterial({ color: 0xd95800, roughness: 0.45, side: THREE.DoubleSide }));
-          botPivot.add(botMesh);
-          p1.add(botPivot);
+          const botDir = foldsMap['bottom-tuck']?.direction || 'in';
+          const botAng = (botDir === 'out' ? 1 : -1) * (Math.PI / 2) * f;
+          const bz = W / 2 - tuck * Math.sin(botAng);
+          const by = -H / 2 - tuck * Math.cos(botAng);
+          addQuad([{ x: -L / 2, y: by, z: bz }, { x: L / 2, y: by, z: bz }, f2, f1], 'rgba(217,88,0,0.45)', 'BOTTOM');
         }
 
-        this.boxGroup.add(root);
+        quads.sort((a, b) => a.avgZ - b.avgZ);
+        quads.forEach(q => this._drawQuad(q.pPts[0], q.pPts[1], q.pPts[2], q.pPts[3], q.color, '#ff6a00', q.label, q.img));
       }
 
       capturePNG() {
-        this.renderer.render(this.scene, this.camera);
-        return this.renderer.domElement.toDataURL('image/png');
-      }
-
-      _animate() {
-        requestAnimationFrame(() => this._animate());
-        this.renderer.render(this.scene, this.camera);
+        this.render();
+        return this.canvas.toDataURL('image/png');
       }
     }
 
@@ -999,6 +1060,7 @@
       wrap.innerHTML = '';
       Object.entries(CATEGORIES).forEach(([key, cat]) => {
         const btn = document.createElement('button');
+        btn.type = 'button';
         btn.className = `tab-btn ${state.category === key ? 'active' : ''}`;
         btn.textContent = cat.label;
         btn.onclick = () => {
@@ -1011,6 +1073,7 @@
           renderCategories();
           renderPresets();
           rebuildAll();
+          showToast(`تم اختيار قسم: ${cat.label}`);
         };
         wrap.appendChild(btn);
       });
@@ -1033,6 +1096,7 @@
           state.elements = [];
           renderPresets();
           rebuildAll();
+          showToast(`تم تحميل: ${item.name}`);
         };
         list.appendChild(div);
       });
@@ -1056,6 +1120,7 @@
         const span = document.createElement('span');
         span.textContent = fold.label;
         const btn = document.createElement('button');
+        btn.type = 'button';
         const isOut = fold.direction === 'out';
         btn.className = `dir-btn ${isOut ? 'is-out' : ''}`;
         btn.textContent = isOut ? 'للخارج (OUT)' : 'للداخل (IN)';
@@ -1064,6 +1129,7 @@
           fold.direction = isOut ? 'in' : 'out';
           if (fold.kind === 'glue') state.params.glueDirection = fold.direction;
           rebuildAll();
+          showToast(`تم تغيير اتجاه ${fold.label}`);
         };
         row.appendChild(span);
         row.appendChild(btn);
@@ -1110,25 +1176,38 @@
       const svgEl = wrap.querySelector('svg');
       if (!svgEl) return;
 
-      let activeEl = null, startX = 0, startY = 0, origDx = 0, origDy = 0;
-      svgEl.querySelectorAll('[data-id]').forEach(node => {
-        const item = state.elements.find(e => e.id === node.getAttribute('data-id'));
+      let activeEl = null, activeNode = null, startX = 0, startY = 0, origDx = 0, origDy = 0, moved = false;
+
+      svgEl.querySelectorAll('[data-el-id]').forEach(node => {
+        const elId = node.getAttribute('data-el-id');
+        const item = state.elements.find(e => e.id === elId);
         if (!item) return;
         node.style.cursor = 'move';
+
         node.addEventListener('pointerdown', (e) => {
           e.stopPropagation();
-          activeEl = item; startX = e.clientX; startY = e.clientY;
-          origDx = item.dx || 0; origDy = item.dy || 0;
+          activeEl = item;
+          activeNode = node;
+          startX = e.clientX;
+          startY = e.clientY;
+          origDx = item.dx || 0;
+          origDy = item.dy || 0;
+          moved = false;
           node.setPointerCapture(e.pointerId);
         });
+
         node.addEventListener('pointermove', (e) => {
           if (!activeEl || activeEl !== item) return;
-          item.dx = +(origDx + (e.clientX - startX) * 0.6).toFixed(1);
-          item.dy = +(origDy + (e.clientY - startY) * 0.6).toFixed(1);
+          moved = true;
+          item.dx = +(origDx + (e.clientX - startX) * 0.75).toFixed(1);
+          item.dy = +(origDy + (e.clientY - startY) * 0.75).toFixed(1);
           node.setAttribute('transform', `translate(${item.dx}, ${item.dy})`);
         });
+
         node.addEventListener('pointerup', () => {
-          if (activeEl) { pushHistory(); activeEl = null; }
+          if (activeEl === item && moved) pushHistory();
+          activeEl = null;
+          activeNode = null;
         });
       });
     }
@@ -1163,6 +1242,26 @@
       showToast('تم تطبيق الأبعاد وتحديث المخطط والمجسم');
     };
 
+    document.getElementById('btn-add-rect').onclick = () => {
+      pushHistory();
+      const idx = state.elements.length + 1;
+      state.elements.push({
+        id: `custom-rect-${Date.now()}-${idx}`,
+        d: `M 40 40 L 110 40 L 110 90 L 40 90 Z`,
+        dx: (idx % 5) * 14,
+        dy: (idx % 4) * 12
+      });
+      renderDieline();
+      showToast('تمت إضافة مستطيل قص قابل للسحب');
+    };
+
+    document.getElementById('btn-reset-els').onclick = () => {
+      pushHistory();
+      state.elements = JSON.parse(JSON.stringify(buildDielineModel(state.params).elements));
+      renderDieline();
+      showToast('تمت إعادة ضبط عناصر المخطط');
+    };
+
     document.getElementById('fold-slider').oninput = (e) => setFoldPercent(e.target.value);
     document.getElementById('btn-close-box').onclick = () => { setFoldPercent(100); showToast('تم إغلاق العلبة 100%'); };
     document.getElementById('btn-open-box').onclick = () => { setFoldPercent(0); showToast('تم فتح المخطط 0%'); };
@@ -1180,7 +1279,7 @@
 
     document.getElementById('btn-save').onclick = () => {
       const payload = JSON.stringify({
-        version: '0.3.0',
+        version: '0.4.0',
         savedAt: new Date().toISOString(),
         params: state.params,
         elements: state.elements,
