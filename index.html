@@ -53,7 +53,7 @@
     .workspace {
       flex: 1;
       display: grid;
-      grid-template-columns: 270px 1fr 305px;
+      grid-template-columns: 270px 1fr 310px;
       gap: 10px;
       padding: 10px;
     }
@@ -76,17 +76,13 @@
       background: var(--panel-2); border: 1px solid var(--border); color: var(--text); cursor: pointer;
     }
     .tab-btn.active { background: var(--accent-soft); border-color: var(--accent); color: #ff9d57; font-weight: 700; }
-    .list-box { max-height: 240px; overflow-y: auto; display: flex; flex-direction: column; gap: 5px; margin-top: 6px; }
+    .list-box { max-height: 230px; overflow-y: auto; display: flex; flex-direction: column; gap: 5px; margin-top: 6px; }
     .preset-item {
       padding: 6px 8px; border-radius: 6px; font-size: 12px;
       background: var(--panel-2); border: 1px solid transparent; cursor: pointer;
     }
     .preset-item.active, .preset-item:hover { border-color: var(--accent); background: var(--accent-soft); }
-    .lock-badge {
-      display: inline-block; font-size: 10px; padding: 1px 6px; border-radius: 4px;
-      background: rgba(255,106,0,0.14); color: #ffad73; margin-right: 4px;
-    }
-    .stage { display: grid; grid-template-rows: 260px 300px; gap: 10px; }
+    .stage { display: grid; grid-template-rows: 270px 330px; gap: 10px; }
     .card {
       background: var(--panel); border: 1px solid var(--border); border-radius: 10px;
       display: flex; flex-direction: column; overflow: hidden;
@@ -125,7 +121,7 @@
     <div class="brand">
       <span class="dot"></span>
       <strong>WAVES Packaging CAD Studio</strong>
-      <span class="badge">v0.6 Locks Library</span>
+      <span class="badge">v0.7 Real Crease & Import</span>
     </div>
     <div class="toolbar">
       <button type="button" id="btn-new" class="btn">جديد</button>
@@ -141,7 +137,7 @@
   </header>
 
   <input id="open-file" type="file" accept=".wpcad,.json" hidden />
-  <input id="import-file" type="file" accept=".svg,.pdf,.ai,image/svg+xml" hidden />
+  <input id="import-file" type="file" accept=".svg,.pdf,.ai,image/svg+xml,application/pdf,application/postscript,*" hidden />
 
   <main class="workspace">
     <div class="col">
@@ -162,14 +158,14 @@
       <div class="card">
         <div class="card-head">
           <span>مخطط 2D Dieline — <strong id="active-name"></strong></span>
-          <span style="color:var(--muted);font-size:11px;">اسحب أي عنصر · العدد: <strong id="el-count">0</strong></span>
+          <span style="color:var(--muted);font-size:11px;">برتقالي متقطع = ترسية (Crease) · أبيض = قص (Cut) · العدد: <strong id="el-count">0</strong></span>
         </div>
         <div id="dieline-box" class="canvas-area"></div>
       </div>
 
       <div class="card">
         <div class="card-head">
-          <span>معاينة الطي 3D</span>
+          <span>معاينة الطي 3D الواقعية (ترسية + قفل + ألسنة)</span>
           <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
             <button type="button" id="btn-close-100" class="btn">إغلاق 100%</button>
             <button type="button" id="btn-open-0" class="btn">فتح 0%</button>
@@ -201,7 +197,7 @@
       </div>
 
       <div class="panel">
-        <h3>اتجاه الطي (IN / OUT)</h3>
+        <h3>اتجاه الطي / الترسية (IN / OUT)</h3>
         <div id="folds-box" class="list-box"></div>
       </div>
 
@@ -234,20 +230,17 @@
         { code: 'tamper-seal', ar: 'قفل أمان مانع للعبث', en: 'Tamper-Evident Security Lock' }
       ];
 
-      const LOCK_VARIANTS = [
-        'قياسي', 'معزز', 'بفتحة إبهام', 'زاوية مشطوفة', 'مزدوج الشق', 'عميق'
-      ];
+      const LOCK_VARIANTS = ['قياسي', 'معزز', 'بفتحة إبهام', 'زاوية مشطوفة', 'مزدوج الشق', 'عميق'];
 
-      const ALL_LOCKS = [];
-      for (let i = 0; i < 60; i++) {
+      const ALL_LOCKS = Array.from({ length: 60 }, (_, i) => {
         const fam = LOCK_FAMILIES[i % LOCK_FAMILIES.length];
         const variant = LOCK_VARIANTS[Math.floor(i / LOCK_FAMILIES.length) % LOCK_VARIANTS.length];
-        ALL_LOCKS.push({
+        return {
           id: `lock-${i + 1}`,
           code: fam.code,
           name: `${fam.ar} — ${variant} #${i + 1} (${fam.en})`
-        });
-      }
+        };
+      });
 
       const makeList = (prefix, titleAr, titleEn, count = 60) =>
         Array.from({ length: count }, (_, i) => {
@@ -281,7 +274,7 @@
         el.textContent = msg;
         el.classList.add('show');
         clearTimeout(toast._timer);
-        toast._timer = setTimeout(() => el.classList.remove('show'), 2200);
+        toast._timer = setTimeout(() => el.classList.remove('show'), 2600);
       }
 
       function defaultParams(cat, preset) {
@@ -298,12 +291,12 @@
           G: isFlat ? 0 : 18,
           TK: isFlat ? 0 : 35,
           folds: isFlat ? [] : [
-            { id: 'glue', label: 'لسان اللصق (Glue)', dir: 'in' },
-            { id: 'p1', label: 'طية اللوح 1', dir: 'in' },
-            { id: 'p2', label: 'طية اللوح 2', dir: 'in' },
-            { id: 'p3', label: 'طية اللوح 3', dir: 'in' },
-            { id: 'top', label: 'الغطاء العلوي', dir: 'in' },
-            { id: 'bot', label: 'القاعدة السفلية', dir: 'in' }
+            { id: 'glue', label: 'ترسية لسان اللصق (Glue)', dir: 'in' },
+            { id: 'p1', label: 'ترسية اللوح الأيمن (Right)', dir: 'in' },
+            { id: 'p2', label: 'ترسية اللوح الخلفي (Back)', dir: 'in' },
+            { id: 'p3', label: 'ترسية اللوح الأيسر (Left)', dir: 'in' },
+            { id: 'top', label: 'ترسية الغطاء العلوي (Top)', dir: 'in' },
+            { id: 'bot', label: 'ترسية القاعدة السفلية (Bottom)', dir: 'in' }
           ]
         };
       }
@@ -345,7 +338,7 @@
           return {
             w, h,
             creases: [],
-            els: [{ id: 'rect-main', d: `M 0 0 L ${w} 0 L ${w} ${h} L 0 ${h} Z`, dx: 0, dy: 0 }]
+            els: [{ id: 'rect-main', type: 'cut', d: `M 0 0 L ${w} 0 L ${w} ${h} L 0 ${h} Z`, dx: 0, dy: 0 }]
           };
         }
         const L = Number(p.L) || 280;
@@ -367,36 +360,48 @@
         const lockSlots = [];
         if (lockCode === 'tab-slot' || lockCode === 'tuck-slit' || lockCode === 'tuck-key') {
           const midTop = (topA + topB) / 2;
-          lockSlots.push({ id: 'slot-top', d: `M ${midTop - 10} ${yT + 8} L ${midTop + 10} ${yT + 8} L ${midTop + 10} ${yT + 13} L ${midTop - 10} ${yT + 13} Z`, dx: 0, dy: 0 });
+          lockSlots.push({ id: 'slot-top', type: 'cut', d: `M ${midTop - 10} ${yT + 8} L ${midTop + 10} ${yT + 8} L ${midTop + 10} ${yT + 13} L ${midTop - 10} ${yT + 13} Z`, dx: 0, dy: 0 });
         }
 
         return {
           w: x4, h: y1,
           els: [
-            { id: 'body', d: `M ${xG} ${yT} L ${x4} ${yT} L ${x4} ${yB} L ${xG} ${yB} Z`, dx: 0, dy: 0 },
-            { id: 'glue-flap', d: `M ${xG} ${yT + 4} L ${x0} ${yT + 10} L ${x0} ${yB - 10} L ${xG} ${yB - 4}`, dx: 0, dy: 0 },
-            { id: 'top-flap', d: flapPath(topA, topB, yT, -1, TK, lockCode), dx: 0, dy: 0 },
-            { id: 'bot-flap', d: flapPath(botA, botB, yB, 1, TK, lockCode), dx: 0, dy: 0 },
+            { id: 'body', type: 'cut', d: `M ${xG} ${yT} L ${x4} ${yT} L ${x4} ${yB} L ${xG} ${yB} Z`, dx: 0, dy: 0 },
+            { id: 'glue-flap', type: 'cut', d: `M ${xG} ${yT + 4} L ${x0} ${yT + 10} L ${x0} ${yB - 10} L ${xG} ${yB - 4}`, dx: 0, dy: 0 },
+            { id: 'top-flap', type: 'cut', d: flapPath(topA, topB, yT, -1, TK, lockCode), dx: 0, dy: 0 },
+            { id: 'bot-flap', type: 'cut', d: flapPath(botA, botB, yB, 1, TK, lockCode), dx: 0, dy: 0 },
             ...lockSlots
           ],
           creases: [
-            { x1: xG, y1: yT, x2: xG, y2: yB },
-            { x1: x1, y1: yT, x2: x1, y2: yB },
-            { x1: x2, y1: yT, x2: x2, y2: yB },
-            { x1: x3, y1: yT, x2: x3, y2: yB },
-            { x1: xG, y1: yT, x2: x4, y2: yT },
-            { x1: xG, y1: yB, x2: x4, y2: yB }
+            { id: 'glue', x1: xG, y1: yT, x2: xG, y2: yB },
+            { id: 'p1', x1: x1, y1: yT, x2: x1, y2: yB },
+            { id: 'p2', x1: x2, y1: yT, x2: x2, y2: yB },
+            { id: 'p3', x1: x3, y1: yT, x2: x3, y2: yB },
+            { id: 'top', x1: xG, y1: yT, x2: x4, y2: yT },
+            { id: 'bot', x1: xG, y1: yB, x2: x4, y2: yB }
           ]
         };
       }
 
-      function toSVG(m, els) {
-        const creases = (m.creases || [])
-          .map(c => `<line x1="${c.x1}" y1="${c.y1}" x2="${c.x2}" y2="${c.y2}" stroke="#ff6a00" stroke-width="1.4" stroke-dasharray="5,3" />`)
-          .join('');
-        const paths = (els || [])
-          .map(e => `<g data-id="${e.id}" transform="translate(${e.dx || 0},${e.dy || 0})"><path d="${e.d || e.rawD || ''}" fill="rgba(255,106,0,0.04)" stroke="#eef2f7" stroke-width="1.8" /></g>`)
-          .join('');
+      function toSVG(m, els, folds) {
+        const foldMap = {};
+        (folds || []).forEach(f => { foldMap[f.id] = f.dir; });
+
+        const creases = (m.creases || []).map(c => {
+          const isOut = foldMap[c.id] === 'out';
+          const col = isOut ? '#22c55e' : '#ff6a00';
+          const dash = isOut ? '7,3,2,3' : '5,3';
+          return `<g><line x1="${c.x1}" y1="${c.y1}" x2="${c.x2}" y2="${c.y2}" stroke="${col}" stroke-width="2" stroke-dasharray="${dash}" /></g>`;
+        }).join('');
+
+        const paths = (els || []).map(e => {
+          const isCrease = e.type === 'crease';
+          const stroke = isCrease ? '#ff6a00' : '#eef2f7';
+          const dash = isCrease ? ' stroke-dasharray="5,3"' : '';
+          const fill = isCrease ? 'none' : 'rgba(255,106,0,0.04)';
+          return `<g data-id="${e.id}" transform="translate(${e.dx || 0},${e.dy || 0})"><path d="${e.d || e.rawD || ''}" fill="${fill}" stroke="${stroke}" stroke-width="1.8"${dash} /></g>`;
+        }).join('');
+
         return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="-12 -12 ${m.w + 24} ${m.h + 24}"><g>${paths}</g><g>${creases}</g></svg>`;
       }
 
@@ -407,8 +412,8 @@
           this.ctx = this.canvas.getContext('2d');
           box.innerHTML = '';
           box.appendChild(this.canvas);
-          this.rotX = 0.4;
-          this.rotY = -0.55;
+          this.rotX = 0.42;
+          this.rotY = -0.58;
           this.zoom = 1;
           this.fold = 1;
           this.params = null;
@@ -423,20 +428,20 @@
           this.canvas.onpointermove = e => {
             if (!drag) return;
             this.rotY += (e.clientX - lx) * 0.012;
-            this.rotX = Math.max(-1.2, Math.min(1.2, this.rotX + (e.clientY - ly) * 0.012));
+            this.rotX = Math.max(-1.35, Math.min(1.35, this.rotX + (e.clientY - ly) * 0.012));
             lx = e.clientX; ly = e.clientY;
             this.draw();
           };
           this.canvas.onpointerup = () => { drag = false; };
           this.canvas.onwheel = e => {
             e.preventDefault();
-            this.zoom = Math.max(0.5, Math.min(2.2, this.zoom - e.deltaY * 0.001));
+            this.zoom = Math.max(0.45, Math.min(2.4, this.zoom - e.deltaY * 0.001));
             this.draw();
           };
         }
         resize() {
           const w = this.box.clientWidth || 500;
-          const h = this.box.clientHeight || 260;
+          const h = this.box.clientHeight || 300;
           this.canvas.width = w;
           this.canvas.height = h;
           this.draw();
@@ -463,9 +468,22 @@
           const y2 = y * cx1 - z1 * sx1, z2 = y * sx1 + z1 * cx1;
           return { x: cx + x1 * sc, y: cy - y2 * sc, z: z2 };
         }
+        _drawCrease3D(ctx, pA, pB, cx, cy, sc, isOut) {
+          const a = this._proj(pA.x, pA.y, pA.z, cx, cy, sc);
+          const b = this._proj(pB.x, pB.y, pB.z, cx, cy, sc);
+          ctx.save();
+          ctx.beginPath();
+          ctx.setLineDash(isOut ? [7, 3, 2, 3] : [5, 3]);
+          ctx.moveTo(a.x, a.y);
+          ctx.lineTo(b.x, b.y);
+          ctx.strokeStyle = isOut ? '#22c55e' : '#ff6a00';
+          ctx.lineWidth = 2;
+          ctx.stroke();
+          ctx.restore();
+        }
         draw() {
           const ctx = this.ctx;
-          const w = this.canvas.width || 500, h = this.canvas.height || 260;
+          const w = this.canvas.width || 500, h = this.canvas.height || 300;
           ctx.clearRect(0, 0, w, h);
           ctx.fillStyle = '#0b0d12';
           ctx.fillRect(0, 0, w, h);
@@ -475,13 +493,17 @@
           const W = Number(this.params.W) || 60;
           const H = Number(this.params.H) || 315;
           const G = Number(this.params.G) || 0;
+          const TK = Number(this.params.TK) || 35;
+          const lockCode = this.params.lockCode || 'tuck-straight';
+          const isReverse = lockCode === 'tuck-reverse';
           const f = this.fold;
-          const sc = (Math.min(w, h) * 0.42 / Math.max(L, W, H, 120)) * this.zoom;
+          const sc = (Math.min(w, h) * 0.36 / Math.max(L, W, H, 140)) * this.zoom;
           const cx = w / 2, cy = h / 2;
 
           const mapF = {};
           (this.params.folds || []).forEach(x => { mapF[x.id] = x.dir; });
-          const ang = (id) => ((mapF[id] === 'out' ? -1 : 1) * (Math.PI / 2) * f);
+          const sgn = (id) => (mapF[id] === 'out' ? -1 : 1);
+          const ang = (id) => sgn(id) * (Math.PI / 2) * f;
 
           const f1 = { x: -L / 2, y: -H / 2, z: W / 2 };
           const f2 = { x: L / 2, y: -H / 2, z: W / 2 };
@@ -501,19 +523,42 @@
           const l3 = { x: b3.x + W * Math.cos(a3), y: H / 2, z: b3.z - W * Math.sin(a3) };
 
           const quads = [];
-          const pushQ = (pts, col, lbl, key) => {
+          const pushQ = (pts, col, key) => {
             const p = pts.map(pt => this._proj(pt.x, pt.y, pt.z, cx, cy, sc));
-            quads.push({ p, col, lbl, z: (p[0].z + p[1].z + p[2].z + p[3].z) / 4, img: this.imgs[key] });
+            quads.push({ p, col, z: (p[0].z + p[1].z + p[2].z + p[3].z) / 4, img: this.imgs[key] });
           };
-          pushQ([f1, f2, f3, f4], '#2b3446', 'FRONT', 'front');
-          pushQ([f2, r2, r3, f3], '#202836', 'RIGHT', 'right');
-          pushQ([r2, b2, b3, r3], '#283142', 'BACK', 'back');
-          pushQ([b2, l2, l3, b3], '#202836', 'LEFT', 'left');
+
+          pushQ([f1, f2, f3, f4], '#2b3446', 'front');
+          pushQ([f2, r2, r3, f3], '#202836', 'right');
+          pushQ([r2, b2, b3, r3], '#283142', 'back');
+          pushQ([b2, l2, l3, b3], '#202836', 'left');
+
           if (G > 0) {
             const ag = a3 + ang('glue');
             const g2 = { x: l2.x + G * Math.cos(ag), y: -H / 2 + 4, z: l2.z - G * Math.sin(ag) };
             const g3 = { x: l3.x + G * Math.cos(ag), y: H / 2 - 4, z: l3.z - G * Math.sin(ag) };
-            pushQ([l2, g2, g3, l3], '#463323', 'GLUE', 'glue');
+            pushQ([l2, g2, g3, l3], '#463323', 'glue');
+          }
+
+          if (TK > 0) {
+            const topAng = ang('top');
+            const t1 = isReverse ? r2 : f1;
+            const t2 = isReverse ? b2 : f2;
+            const dx = t2.x - t1.x, dz = t2.z - t1.z;
+            const len = Math.hypot(dx, dz) || 1;
+            const ux = dx / len, uz = dz / len;
+            const nx = -uz * Math.cos(topAng), nz = ux * Math.cos(topAng);
+            const dy = -TK * Math.sin(topAng);
+            const tt1 = { x: t1.x + nx * TK, y: t1.y + dy, z: t1.z + nz * TK };
+            const tt2 = { x: t2.x + nx * TK, y: t2.y + dy, z: t2.z + nz * TK };
+            pushQ([t1, t2, tt2, tt1], '#34271d', null);
+
+            const botAng = ang('bot');
+            const bnx = -uz * Math.cos(botAng), bnz = ux * Math.cos(botAng);
+            const bdy = TK * Math.sin(botAng);
+            const bb1 = { x: f4.x + bnx * TK, y: f4.y + bdy, z: f4.z + bnz * TK };
+            const bb2 = { x: f3.x + bnx * TK, y: f3.y + bdy, z: f3.z + bnz * TK };
+            pushQ([f4, f3, bb2, bb1], '#241d2c', null);
           }
 
           quads.sort((a, b) => a.z - b.z);
@@ -531,13 +576,79 @@
               ctx.fillStyle = q.col;
               ctx.fill();
             }
-            ctx.strokeStyle = '#ff6a00';
-            ctx.lineWidth = 1.5;
+            ctx.strokeStyle = 'rgba(238,242,247,0.75)';
+            ctx.lineWidth = 1.4;
             ctx.stroke();
             ctx.restore();
           });
+
+          // رسم خطوط الترسية الفعلية ثلاثية الأبعاد بوضوح حسب اتجاه IN / OUT
+          this._drawCrease3D(ctx, f2, f3, cx, cy, sc, mapF.p1 === 'out');
+          this._drawCrease3D(ctx, r2, r3, cx, cy, sc, mapF.p2 === 'out');
+          this._drawCrease3D(ctx, b2, b3, cx, cy, sc, mapF.p3 === 'out');
+          this._drawCrease3D(ctx, l2, l3, cx, cy, sc, mapF.glue === 'out');
+          this._drawCrease3D(ctx, f1, f2, cx, cy, sc, mapF.top === 'out');
+          this._drawCrease3D(ctx, f4, f3, cx, cy, sc, mapF.bot === 'out');
         }
         png() { return this.canvas.toDataURL('image/png'); }
+      }
+
+      function parseVectorOrPdfText(txt) {
+        const added = [];
+        // 1) استخراج مسارات SVG وعناصرها
+        if (txt.includes('<svg') || txt.includes('<path') || txt.includes('<rect') || txt.includes('<polygon') || txt.includes('<line') || txt.includes('<circle')) {
+          const doc = new DOMParser().parseFromString(txt, 'image/svg+xml');
+          doc.querySelectorAll('path,rect,line,polygon,circle,polyline').forEach((node, i) => {
+            const tag = node.tagName.toLowerCase();
+            const stroke = (node.getAttribute('stroke') || '').toLowerCase();
+            const dash = node.getAttribute('stroke-dasharray') || '';
+            const isCrease = dash.length > 0 || stroke.includes('ff6a00') || stroke.includes('orange') || stroke.includes('00f') || stroke.includes('blue');
+            let d = node.getAttribute('d') || '';
+            if (!d && tag === 'rect') {
+              const x = +node.getAttribute('x') || 0, y = +node.getAttribute('y') || 0, w = +node.getAttribute('width') || 0, h = +node.getAttribute('height') || 0;
+              if (w && h) d = `M ${x} ${y} L ${x + w} ${y} L ${x + w} ${y + h} L ${x} ${y + h} Z`;
+            } else if (!d && tag === 'line') {
+              const x1 = +node.getAttribute('x1') || 0, y1 = +node.getAttribute('y1') || 0, x2 = +node.getAttribute('x2') || 0, y2 = +node.getAttribute('y2') || 0;
+              d = `M ${x1} ${y1} L ${x2} ${y2}`;
+            } else if (!d && (tag === 'polygon' || tag === 'polyline')) {
+              const pts = (node.getAttribute('points') || '').trim().split(/[\s,]+/);
+              if (pts.length >= 4) {
+                const pairs = [];
+                for (let k = 0; k < pts.length - 1; k += 2) pairs.push(`${k === 0 ? 'M' : 'L'} ${pts[k]} ${pts[k + 1]}`);
+                if (tag === 'polygon') pairs.push('Z');
+                d = pairs.join(' ');
+              }
+            } else if (!d && tag === 'circle') {
+              const cx = +node.getAttribute('cx') || 0, cy = +node.getAttribute('cy') || 0, r = +node.getAttribute('r') || 0;
+              if (r > 0) d = `M ${cx - r} ${cy} A ${r} ${r} 0 1 0 ${cx + r} ${cy} A ${r} ${r} 0 1 0 ${cx - r} ${cy} Z`;
+            }
+            if (d) {
+              added.push({ id: `imp-${Date.now()}-${i}`, type: isCrease ? 'crease' : 'cut', d, dx: 0, dy: 0 });
+            }
+          });
+        }
+
+        // 2) قراءة مسارات PDF / AI المتجهة المباشرة إن وجدت داخل محتوى الملف
+        if (!added.length && (txt.includes('%%BoundingBox') || txt.includes('%%HiResBoundingBox') || txt.includes('%PDF') || /\bm\b|\bl\b|\bc\b/i.test(txt))) {
+          const lines = txt.split(/\r?\n/);
+          let curD = [];
+          let idx = 0;
+          lines.forEach(line => {
+            const mMove = line.match(/^\s*(-?\d+(?:\.\d+)?)\s+(-?\d+(?:\.\d+)?)\s+m\s*$/);
+            const mLine = line.match(/^\s*(-?\d+(?:\.\d+)?)\s+(-?\d+(?:\.\d+)?)\s+l\s*$/);
+            const mCurve = line.match(/^\s*(-?\d+(?:\.\d+)?)\s+(-?\d+(?:\.\d+)?)\s+(-?\d+(?:\.\d+)?)\s+(-?\d+(?:\.\d+)?)\s+(-?\d+(?:\.\d+)?)\s+(-?\d+(?:\.\d+)?)\s+c\s*$/);
+            if (mMove) curD.push(`M ${mMove[1]} ${mMove[2]}`);
+            else if (mLine) curD.push(`L ${mLine[1]} ${mLine[2]}`);
+            else if (mCurve) curD.push(`C ${mCurve[1]} ${mCurve[2]} ${mCurve[3]} ${mCurve[4]} ${mCurve[5]} ${mCurve[6]}`);
+            else if (/^\s*[hfsS]\s*$/.test(line) && curD.length) {
+              if (line.trim().startsWith('h')) curD.push('Z');
+              added.push({ id: `vec-${Date.now()}-${idx++}`, type: 'cut', d: curD.join(' '), dx: 0, dy: 0 });
+              curD = [];
+            }
+          });
+        }
+
+        return added;
       }
 
       const app = {
@@ -694,7 +805,7 @@
 
       function renderDieline() {
         const box = document.getElementById('dieline-box');
-        box.innerHTML = toSVG(model, app.els);
+        box.innerHTML = toSVG(model, app.els, app.params.folds);
         let dragEl = null, sx = 0, sy = 0, ox = 0, oy = 0;
         box.querySelectorAll('[data-id]').forEach(node => {
           const el = app.els.find(x => x.id === node.getAttribute('data-id'));
@@ -740,7 +851,7 @@
       document.getElementById('btn-add-rect').onclick = () => {
         snap();
         const n = app.els.length + 1;
-        app.els.push({ id: 'rect-' + Date.now() + '-' + n, d: 'M 20 20 L 90 20 L 90 70 L 20 70 Z', dx: n * 8, dy: n * 6 });
+        app.els.push({ id: 'rect-' + Date.now() + '-' + n, type: 'cut', d: 'M 20 20 L 90 20 L 90 70 L 20 70 Z', dx: n * 8, dy: n * 6 });
         document.getElementById('el-count').textContent = app.els.length;
         renderDieline();
         toast('تمت إضافة عنصر قص');
@@ -801,30 +912,21 @@
         const r = new FileReader();
         r.onload = () => {
           const txt = String(r.result || '');
-          const added = [];
-          const doc = new DOMParser().parseFromString(txt, 'image/svg+xml');
-          doc.querySelectorAll('path,rect,line,polygon,circle').forEach((node, i) => {
-            let d = node.getAttribute('d') || '';
-            if (!d && node.tagName.toLowerCase() === 'rect') {
-              const x = +node.getAttribute('x') || 0, y = +node.getAttribute('y') || 0, w = +node.getAttribute('width') || 0, h = +node.getAttribute('height') || 0;
-              if (w && h) d = `M ${x} ${y} L ${x+w} ${y} L ${x+w} ${y+h} L ${x} ${y+h} Z`;
-            }
-            if (d) added.push({ id: 'imp-' + Date.now() + '-' + i, d, dx: 0, dy: 0 });
-          });
+          const added = parseVectorOrPdfText(txt);
           if (added.length) {
             snap();
             app.els = app.els.concat(added);
             renderAll();
-            toast('تم استيراد ' + added.length + ' عنصر');
+            toast('تم استيراد ' + added.length + ' مسار (قص / ترسية)');
           } else {
-            toast('لم يتم العثور على مسارات متجهة');
+            toast('إذا كان الملف PDF/AI مضغوطاً داخلياً، صدّره كـ SVG أو EPS من Illustrator لقراءة كل مسارات الترسية بدقة');
           }
         };
         r.readAsText(file);
         fImp.value = '';
       };
 
-      document.getElementById('btn-export-svg').onclick = () => { dl('dieline.svg', toSVG(model, app.els), 'image/svg+xml'); toast('تم تصدير SVG'); };
+      document.getElementById('btn-export-svg').onclick = () => { dl('dieline.svg', toSVG(model, app.els, app.params.folds), 'image/svg+xml'); toast('تم تصدير SVG'); };
       document.getElementById('btn-export-png').onclick = () => {
         const a = document.createElement('a');
         a.href = p3d.png(); a.download = 'preview-3d.png'; a.click();
