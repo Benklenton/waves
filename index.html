@@ -53,7 +53,7 @@
     .workspace {
       flex: 1;
       display: grid;
-      grid-template-columns: 265px 1fr 300px;
+      grid-template-columns: 270px 1fr 305px;
       gap: 10px;
       padding: 10px;
     }
@@ -82,6 +82,10 @@
       background: var(--panel-2); border: 1px solid transparent; cursor: pointer;
     }
     .preset-item.active, .preset-item:hover { border-color: var(--accent); background: var(--accent-soft); }
+    .lock-badge {
+      display: inline-block; font-size: 10px; padding: 1px 6px; border-radius: 4px;
+      background: rgba(255,106,0,0.14); color: #ffad73; margin-right: 4px;
+    }
     .stage { display: grid; grid-template-rows: 260px 300px; gap: 10px; }
     .card {
       background: var(--panel); border: 1px solid var(--border); border-radius: 10px;
@@ -96,7 +100,7 @@
     .canvas-area canvas { width: 100%; height: 100%; display: block; cursor: grab; }
     .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
     label { display: flex; flex-direction: column; gap: 3px; font-size: 11px; color: var(--muted); }
-    input[type="number"], input[type="search"] {
+    input[type="number"], input[type="search"], select {
       background: var(--bg); border: 1px solid var(--border); color: var(--text); border-radius: 5px; padding: 5px 6px; font-size: 12px;
     }
     .row-item {
@@ -121,7 +125,7 @@
     <div class="brand">
       <span class="dot"></span>
       <strong>WAVES Packaging CAD Studio</strong>
-      <span class="badge">v0.5 Ready</span>
+      <span class="badge">v0.6 Locks Library</span>
     </div>
     <div class="toolbar">
       <button type="button" id="btn-new" class="btn">جديد</button>
@@ -179,7 +183,12 @@
 
     <div class="col">
       <div class="panel">
-        <h3>الأبعاد (مم)</h3>
+        <h3>الأبعاد ونوع القفل (مم)</h3>
+        <div style="margin-bottom:6px;">
+          <label>شكل القفل النشط
+            <select id="lock-style-select"></select>
+          </label>
+        </div>
         <div class="grid-2">
           <label>الطول L <input id="dim-l" type="number" step="0.5" /></label>
           <label>العرض W <input id="dim-w" type="number" step="0.5" /></label>
@@ -188,7 +197,7 @@
           <label>لسان اللصق <input id="dim-g" type="number" step="0.5" /></label>
           <label>لسان الغطاء <input id="dim-tk" type="number" step="0.5" /></label>
         </div>
-        <button type="button" id="btn-apply-dims" class="btn btn-primary" style="margin-top:8px;">تطبيق الأبعاد</button>
+        <button type="button" id="btn-apply-dims" class="btn btn-primary" style="margin-top:8px;">تطبيق الأبعاد والقفل</button>
       </div>
 
       <div class="panel">
@@ -207,16 +216,53 @@
 
   <script>
     (function () {
+      const LOCK_FAMILIES = [
+        { code: 'tuck-straight', ar: 'قفل لسان مستقيم', en: 'Straight Tuck Lock' },
+        { code: 'tuck-reverse', ar: 'قفل لسان عكسي', en: 'Reverse Tuck Lock' },
+        { code: 'tuck-key', ar: 'قفل لسان بمفتاح أمان', en: 'Key-Lock Tuck' },
+        { code: 'tuck-friction', ar: 'قفل لسان احتكاكي مزدوج', en: 'Friction Lock Flap' },
+        { code: 'tuck-slit', ar: 'قفل شق طولي متقابل', en: 'Slit-Lock Tuck' },
+        { code: 'crash-auto', ar: 'قاعدة قفل تلقائي سريع', en: 'Crash / Auto-Lock Bottom' },
+        { code: '123-lock', ar: 'قاعدة تعشيق 1-2-3 متقاطع', en: '1-2-3 Lock Bottom' },
+        { code: 'tab-slot', ar: 'قفل لسان وشق غاطس', en: 'Tab & Slot Lock' },
+        { code: 'dovetail', ar: 'قفل ذيل الحمامة المعشق', en: 'Dovetail Interlock' },
+        { code: 'ear-lock', ar: 'قفل أذنين جانبيتين', en: 'Side Dust-Flap Ear Lock' },
+        { code: 'thumb-notch', ar: 'قفل لسان بفتحة إبهام', en: 'Thumb-Notch Tuck Lock' },
+        { code: 'double-wall-lock', ar: 'قفل جدار مزدوج متشابك', en: 'Double-Wall Tuck Lock' },
+        { code: 'mailer-wing', ar: 'قفل أجنحة شحن متداخلة', en: 'Mailer Wing-Lock' },
+        { code: 'lid-frictional', ar: 'غطاء كبس احتكاكي جانبي', en: 'Friction-Fit Lid Lock' },
+        { code: 'tamper-seal', ar: 'قفل أمان مانع للعبث', en: 'Tamper-Evident Security Lock' }
+      ];
+
+      const LOCK_VARIANTS = [
+        'قياسي', 'معزز', 'بفتحة إبهام', 'زاوية مشطوفة', 'مزدوج الشق', 'عميق'
+      ];
+
+      const ALL_LOCKS = [];
+      for (let i = 0; i < 60; i++) {
+        const fam = LOCK_FAMILIES[i % LOCK_FAMILIES.length];
+        const variant = LOCK_VARIANTS[Math.floor(i / LOCK_FAMILIES.length) % LOCK_VARIANTS.length];
+        ALL_LOCKS.push({
+          id: `lock-${i + 1}`,
+          code: fam.code,
+          name: `${fam.ar} — ${variant} #${i + 1} (${fam.en})`
+        });
+      }
+
       const makeList = (prefix, titleAr, titleEn, count = 60) =>
-        Array.from({ length: count }, (_, i) => ({
-          id: `${prefix}-${i + 1}`,
-          name: `${titleAr} #${i + 1} (${titleEn} ${i + 1})`
-        }));
+        Array.from({ length: count }, (_, i) => {
+          const fam = LOCK_FAMILIES[i % LOCK_FAMILIES.length];
+          return {
+            id: `${prefix}-${i + 1}`,
+            lockCode: fam.code,
+            name: `${titleAr} #${i + 1} · ${fam.ar} (${titleEn} ${i + 1})`
+          };
+        });
 
       const CATS = {
         boxes: { label: 'العلب (Boxes)', items: makeList('box', 'علبة داي كات', 'Box', 60) },
         containers: { label: 'الحاويات (Containers)', items: makeList('cont', 'حاوية تغليف', 'Container', 60) },
-        locks: { label: 'القفلات (Locks)', items: makeList('lock', 'نظام قفل ولسان', 'Lock', 60) },
+        locks: { label: 'القفلات (Locks)', items: ALL_LOCKS },
         stickers: { label: 'الاستيكرات (Stickers)', items: makeList('stk', 'استيكر قص', 'Sticker', 60) },
         flyers: { label: 'الفلاير (Flyers)', items: makeList('fly', 'فلاير / بروشور', 'Flyer', 60) },
         menus: { label: 'المنيو (Menus)', items: makeList('menu', 'منيو مطعم', 'Menu', 60) }
@@ -240,8 +286,10 @@
 
       function defaultParams(cat, preset) {
         const isFlat = ['stickers', 'flyers', 'menus'].includes(cat);
+        const lockCode = (preset && (preset.code || preset.lockCode)) || 'tuck-straight';
         return {
           cat,
+          lockCode,
           name: preset ? preset.name : CATS[cat].items[0].name,
           L: isFlat ? 210 : 280,
           W: isFlat ? 148 : 60,
@@ -260,6 +308,36 @@
         };
       }
 
+      function flapPath(xA, xB, yBase, dirSign, tk, lockCode) {
+        const tipY = yBase + dirSign * tk;
+        const midX = (xA + xB) / 2;
+        const wSpan = Math.max(12, xB - xA);
+        const tabW = Math.min(wSpan * 0.24, 18);
+        const earH = dirSign * Math.min(tk * 0.35, 10);
+
+        if (lockCode === 'tuck-key' || lockCode === 'tamper-seal') {
+          const kW = Math.min(wSpan * 0.16, 12);
+          return `M ${xA} ${yBase} L ${xA + 3} ${tipY} L ${midX - kW} ${tipY} L ${midX - kW * 0.6} ${tipY + dirSign * 6} L ${midX + kW * 0.6} ${tipY + dirSign * 6} L ${midX + kW} ${tipY} L ${xB - 3} ${tipY} L ${xB} ${yBase}`;
+        }
+        if (lockCode === 'dovetail') {
+          return `M ${xA} ${yBase} L ${xA + tabW * 0.5} ${tipY} L ${xA + tabW} ${yBase + dirSign * tk * 0.55} L ${xB - tabW} ${yBase + dirSign * tk * 0.55} L ${xB - tabW * 0.5} ${tipY} L ${xB} ${yBase}`;
+        }
+        if (lockCode === '123-lock' || lockCode === 'crash-auto') {
+          const stepY = yBase + dirSign * tk * 0.5;
+          return `M ${xA} ${yBase} L ${xA} ${stepY} L ${midX - tabW} ${stepY} L ${midX} ${tipY} L ${midX + tabW} ${stepY} L ${xB} ${stepY} L ${xB} ${yBase}`;
+        }
+        if (lockCode === 'thumb-notch') {
+          return `M ${xA} ${yBase} L ${xA + 5} ${tipY} L ${midX - tabW} ${tipY} Q ${midX} ${tipY - dirSign * 7} ${midX + tabW} ${tipY} L ${xB - 5} ${tipY} L ${xB} ${yBase}`;
+        }
+        if (lockCode === 'ear-lock' || lockCode === 'mailer-wing') {
+          return `M ${xA} ${yBase} L ${xA - 4} ${yBase + earH} L ${xA + 5} ${tipY} L ${xB - 5} ${tipY} L ${xB + 4} ${yBase + earH} L ${xB} ${yBase}`;
+        }
+        if (lockCode === 'tab-slot' || lockCode === 'tuck-slit') {
+          return `M ${xA} ${yBase} L ${xA + 4} ${tipY} L ${midX - tabW * 0.7} ${tipY} L ${midX - tabW * 0.7} ${tipY - dirSign * 5} L ${midX + tabW * 0.7} ${tipY - dirSign * 5} L ${midX + tabW * 0.7} ${tipY} L ${xB - 4} ${tipY} L ${xB} ${yBase}`;
+        }
+        return `M ${xA + 2} ${yBase} L ${xA + 6} ${tipY} L ${xB - 6} ${tipY} L ${xB - 2} ${yBase}`;
+      }
+
       function buildModel(p) {
         if (['stickers', 'flyers', 'menus'].includes(p.cat)) {
           const w = Number(p.L) || 120;
@@ -275,15 +353,31 @@
         const H = Number(p.H) || 315;
         const G = Number(p.G) || 18;
         const TK = Number(p.TK) || 35;
+        const lockCode = p.lockCode || 'tuck-straight';
+        const isReverse = lockCode === 'tuck-reverse';
+
         const x0 = 0, xG = G, x1 = xG + L, x2 = x1 + W, x3 = x2 + L, x4 = x3 + W;
         const y0 = 0, yT = TK, yB = yT + H, y1 = yB + TK;
+
+        const topA = isReverse ? x2 : xG;
+        const topB = isReverse ? x3 : x1;
+        const botA = xG;
+        const botB = x1;
+
+        const lockSlots = [];
+        if (lockCode === 'tab-slot' || lockCode === 'tuck-slit' || lockCode === 'tuck-key') {
+          const midTop = (topA + topB) / 2;
+          lockSlots.push({ id: 'slot-top', d: `M ${midTop - 10} ${yT + 8} L ${midTop + 10} ${yT + 8} L ${midTop + 10} ${yT + 13} L ${midTop - 10} ${yT + 13} Z`, dx: 0, dy: 0 });
+        }
+
         return {
           w: x4, h: y1,
           els: [
             { id: 'body', d: `M ${xG} ${yT} L ${x4} ${yT} L ${x4} ${yB} L ${xG} ${yB} Z`, dx: 0, dy: 0 },
             { id: 'glue-flap', d: `M ${xG} ${yT + 4} L ${x0} ${yT + 10} L ${x0} ${yB - 10} L ${xG} ${yB - 4}`, dx: 0, dy: 0 },
-            { id: 'top-flap', d: `M ${xG + 2} ${yT} L ${xG + 6} ${y0} L ${x1 - 6} ${y0} L ${x1 - 2} ${yT}`, dx: 0, dy: 0 },
-            { id: 'bot-flap', d: `M ${xG + 2} ${yB} L ${xG + 6} ${y1} L ${x1 - 6} ${y1} L ${x1 - 2} ${yB}`, dx: 0, dy: 0 }
+            { id: 'top-flap', d: flapPath(topA, topB, yT, -1, TK, lockCode), dx: 0, dy: 0 },
+            { id: 'bot-flap', d: flapPath(botA, botB, yB, 1, TK, lockCode), dx: 0, dy: 0 },
+            ...lockSlots
           ],
           creases: [
             { x1: xG, y1: yT, x2: xG, y2: yB },
@@ -465,6 +559,19 @@
         app.redoStack = [];
       }
 
+      function renderLockSelect() {
+        const sel = document.getElementById('lock-style-select');
+        sel.innerHTML = LOCK_FAMILIES.map(f => `<option value="${f.code}">${f.ar} (${f.en})</option>`).join('');
+        sel.value = app.params.lockCode || 'tuck-straight';
+        sel.onchange = () => {
+          snap();
+          app.params.lockCode = sel.value;
+          app.els = [];
+          renderAll();
+          toast('تم تغيير شكل القفل');
+        };
+      }
+
       function renderAll() {
         model = buildModel(app.params);
         if (!app.els.length) app.els = JSON.parse(JSON.stringify(model.els));
@@ -476,6 +583,7 @@
         document.getElementById('dim-t').value = app.params.T;
         document.getElementById('dim-g').value = app.params.G;
         document.getElementById('dim-tk').value = app.params.TK;
+        document.getElementById('lock-style-select').value = app.params.lockCode || 'tuck-straight';
         renderDieline();
         renderFolds();
         p3d.setTextures(app.textures);
@@ -617,6 +725,7 @@
 
       document.getElementById('btn-apply-dims').onclick = () => {
         snap();
+        app.params.lockCode = document.getElementById('lock-style-select').value || 'tuck-straight';
         app.params.L = parseFloat(document.getElementById('dim-l').value) || 280;
         app.params.W = parseFloat(document.getElementById('dim-w').value) || 60;
         app.params.H = parseFloat(document.getElementById('dim-h').value) || 315;
@@ -625,7 +734,7 @@
         app.params.TK = parseFloat(document.getElementById('dim-tk').value) || 0;
         app.els = [];
         renderAll();
-        toast('تم تطبيق الأبعاد');
+        toast('تم تطبيق الأبعاد وشكل القفل');
       };
 
       document.getElementById('btn-add-rect').onclick = () => {
@@ -738,6 +847,7 @@
         toast('إعادة');
       };
 
+      renderLockSelect();
       renderTabs();
       renderPresets();
       renderFaces();
