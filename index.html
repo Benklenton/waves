@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>WAVES Packaging CAD Studio — Interactive 2D & 3D</title>
+  <title>WAVES Packaging CAD Studio</title>
   <style>
     :root {
       --bg: #0c0e13;
@@ -14,123 +14,53 @@
       --muted: #94a3b8;
       --accent: #ff6a00;
       --accent-soft: rgba(255, 106, 0, 0.16);
-      --accent-glow: rgba(255, 106, 0, 0.35);
-      --ok: #22c55e;
     }
-
     * { box-sizing: border-box; }
-
     body {
       margin: 0;
       font-family: "Segoe UI", Tahoma, sans-serif;
       background: var(--bg);
       color: var(--text);
-      height: 100vh;
+      min-height: 100vh;
       display: flex;
       flex-direction: column;
-      overflow: hidden;
     }
-
     .topbar {
-      height: 52px;
       background: var(--panel);
       border-bottom: 1px solid var(--border);
       display: flex;
       align-items: center;
       justify-content: space-between;
-      padding: 0 14px;
+      padding: 8px 14px;
       gap: 10px;
-      flex-shrink: 0;
-    }
-
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      font-size: 14px;
-    }
-
-    .brand-dot {
-      width: 10px;
-      height: 10px;
-      border-radius: 50%;
-      background: var(--accent);
-      box-shadow: 0 0 12px var(--accent);
-    }
-
-    .badge {
-      font-size: 11px;
-      padding: 2px 8px;
-      border-radius: 999px;
-      background: var(--accent-soft);
-      color: #ff9c54;
-      border: 1px solid rgba(255, 106, 0, 0.45);
-    }
-
-    .toolbar {
-      display: flex;
-      gap: 6px;
       flex-wrap: wrap;
-      align-items: center;
     }
-
+    .brand { display: flex; align-items: center; gap: 8px; font-size: 14px; }
+    .dot { width: 10px; height: 10px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 10px var(--accent); }
+    .badge { font-size: 11px; padding: 2px 8px; border-radius: 999px; background: var(--accent-soft); color: #ff9c54; border: 1px solid rgba(255,106,0,0.45); }
+    .toolbar { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
     .btn {
       background: var(--panel-2);
       color: var(--text);
       border: 1px solid var(--border);
       border-radius: 6px;
-      padding: 5px 10px;
+      padding: 6px 10px;
       font-size: 12px;
       cursor: pointer;
-      transition: all 0.15s ease;
     }
-
-    .btn:hover {
-      border-color: var(--accent);
-      color: #ffb682;
-    }
-
-    .btn.active-tool {
-      border-color: var(--accent);
-      background: var(--accent-soft);
-      color: #ff9c54;
-      font-weight: 700;
-    }
-
-    .btn-primary {
-      background: var(--accent);
-      color: #0b0d10;
-      border-color: var(--accent);
-      font-weight: 700;
-      box-shadow: 0 0 14px var(--accent-glow);
-    }
-
-    .btn-primary:hover {
-      color: #0b0d10;
-      filter: brightness(1.06);
-    }
-
-    .full-w {
-      width: 100%;
-      margin-top: 8px;
-    }
-
+    .btn:hover { border-color: var(--accent); color: #ffb682; }
+    .btn-primary { background: var(--accent); color: #0b0d10; border-color: var(--accent); font-weight: 700; }
     .workspace {
       flex: 1;
       display: grid;
-      grid-template-columns: 275px 1fr 315px;
+      grid-template-columns: 265px 1fr 300px;
       gap: 10px;
       padding: 10px;
-      min-height: 0;
     }
-
-    .sidebar, .inspector {
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-      min-height: 0;
+    @media (max-width: 960px) {
+      .workspace { grid-template-columns: 1fr; }
     }
-
+    .col { display: flex; flex-direction: column; gap: 10px; }
     .panel {
       background: var(--panel);
       border: 1px solid var(--border);
@@ -138,242 +68,67 @@
       padding: 10px;
       display: flex;
       flex-direction: column;
-      min-height: 0;
     }
-
-    .panel h3 {
-      margin: 0 0 8px;
-      font-size: 13px;
-      color: #ffad73;
-    }
-
-    .flex-grow { flex: 1; }
-
-    .tabs {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 6px;
-    }
-
+    .panel h3 { margin: 0 0 8px; font-size: 13px; color: #ffad73; }
+    .tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
     .tab-btn {
-      padding: 6px;
-      font-size: 11px;
-      border-radius: 6px;
-      background: var(--panel-2);
-      border: 1px solid var(--border);
-      color: var(--text);
-      cursor: pointer;
+      padding: 6px; font-size: 11px; border-radius: 6px;
+      background: var(--panel-2); border: 1px solid var(--border); color: var(--text); cursor: pointer;
     }
-
-    .tab-btn.active {
-      background: var(--accent-soft);
-      border-color: var(--accent);
-      color: #ff9d57;
-      font-weight: 700;
-    }
-
-    .panel-header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 6px;
-      margin-bottom: 6px;
-    }
-
-    .panel-header input {
-      width: 120px;
-      background: var(--bg);
-      border: 1px solid var(--border);
-      color: var(--text);
-      border-radius: 6px;
-      padding: 4px 7px;
-      font-size: 12px;
-    }
-
-    .preset-list, .folds-list, .faces-list {
-      overflow-y: auto;
-      display: flex;
-      flex-direction: column;
-      gap: 5px;
-      padding-left: 2px;
-    }
-
+    .tab-btn.active { background: var(--accent-soft); border-color: var(--accent); color: #ff9d57; font-weight: 700; }
+    .list-box { max-height: 240px; overflow-y: auto; display: flex; flex-direction: column; gap: 5px; margin-top: 6px; }
     .preset-item {
-      padding: 7px 9px;
-      border-radius: 6px;
-      font-size: 12px;
-      background: var(--panel-2);
-      border: 1px solid transparent;
-      cursor: pointer;
+      padding: 6px 8px; border-radius: 6px; font-size: 12px;
+      background: var(--panel-2); border: 1px solid transparent; cursor: pointer;
     }
-
-    .preset-item:hover, .preset-item.active {
-      border-color: var(--accent);
-      background: var(--accent-soft);
+    .preset-item.active, .preset-item:hover { border-color: var(--accent); background: var(--accent-soft); }
+    .stage { display: grid; grid-template-rows: 260px 300px; gap: 10px; }
+    .card {
+      background: var(--panel); border: 1px solid var(--border); border-radius: 10px;
+      display: flex; flex-direction: column; overflow: hidden;
     }
-
-    .center-stage {
-      display: grid;
-      grid-template-rows: 1fr 1.18fr;
-      gap: 10px;
-      min-height: 0;
+    .card-head {
+      padding: 8px 12px; border-bottom: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; font-size: 12px;
     }
-
-    .cad-card {
-      background: var(--panel);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      display: flex;
-      flex-direction: column;
-      min-height: 0;
-      overflow: hidden;
+    .canvas-area { flex: 1; background: #0b0d12; display: flex; align-items: center; justify-content: center; position: relative; overflow: hidden; }
+    .canvas-area svg { width: 100%; height: 100%; }
+    .canvas-area canvas { width: 100%; height: 100%; display: block; cursor: grab; }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+    label { display: flex; flex-direction: column; gap: 3px; font-size: 11px; color: var(--muted); }
+    input[type="number"], input[type="search"] {
+      background: var(--bg); border: 1px solid var(--border); color: var(--text); border-radius: 5px; padding: 5px 6px; font-size: 12px;
     }
-
-    .cad-card-header {
-      padding: 8px 12px;
-      border-bottom: 1px solid var(--border);
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      font-size: 12px;
-      gap: 8px;
-      flex-wrap: wrap;
+    .row-item {
+      display: flex; align-items: center; justify-content: space-between; gap: 6px;
+      background: var(--panel-2); padding: 6px 8px; border-radius: 6px; font-size: 11px;
     }
-
-    .hint { color: var(--muted); font-size: 11px; }
-
-    .dieline-wrap {
-      flex: 1;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      background: #0b0d12;
-      overflow: hidden;
-      padding: 8px;
-      position: relative;
-    }
-
-    .dieline-wrap svg {
-      max-width: 100%;
-      max-height: 100%;
-      user-select: none;
-    }
-
-    .viewer3d-wrap {
-      flex: 1;
-      min-height: 0;
-      position: relative;
-      background: #0b0d12;
-    }
-
-    .viewer3d-wrap canvas {
-      width: 100% !important;
-      height: 100% !important;
-      display: block;
-      cursor: grab;
-    }
-
-    .viewer3d-wrap canvas:active {
-      cursor: grabbing;
-    }
-
-    .grid-2 {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 6px;
-    }
-
-    label {
-      display: flex;
-      flex-direction: column;
-      gap: 3px;
-      font-size: 11px;
-      color: var(--muted);
-    }
-
-    input[type="number"] {
-      background: var(--bg);
-      border: 1px solid var(--border);
-      color: var(--text);
-      border-radius: 5px;
-      padding: 5px 6px;
-      font-size: 12px;
-    }
-
-    .fold-row, .face-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 6px;
-      background: var(--panel-2);
-      padding: 6px 8px;
-      border-radius: 6px;
-      font-size: 11px;
-    }
-
     .dir-btn {
-      padding: 3px 8px;
-      border-radius: 5px;
-      border: 1px solid var(--accent);
-      background: var(--accent-soft);
-      color: #ffb482;
-      cursor: pointer;
-      font-size: 11px;
-      font-weight: 700;
-      white-space: nowrap;
+      padding: 3px 8px; border-radius: 5px; border: 1px solid var(--accent);
+      background: var(--accent-soft); color: #ffb482; cursor: pointer; font-size: 11px; font-weight: 700;
     }
-
-    .dir-btn.is-out {
-      background: rgba(34, 197, 94, 0.14);
-      border-color: rgba(34, 197, 94, 0.6);
-      color: #86efac;
+    .dir-btn.out { background: rgba(34,197,94,0.15); border-color: #22c55e; color: #86efac; }
+    .toast {
+      position: fixed; bottom: 14px; left: 14px; background: var(--panel-2);
+      border: 1px solid var(--accent); color: #ffd0b0; padding: 8px 12px; border-radius: 8px;
+      font-size: 12px; display: none; z-index: 99;
     }
-
-    .fold-control {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      flex-wrap: wrap;
-    }
-
-    .status-toast {
-      position: fixed;
-      bottom: 14px;
-      left: 14px;
-      background: var(--panel-2);
-      border: 1px solid var(--accent);
-      color: #ffd0b0;
-      padding: 7px 12px;
-      border-radius: 8px;
-      font-size: 12px;
-      box-shadow: 0 6px 24px rgba(0, 0, 0, 0.45);
-      opacity: 0;
-      pointer-events: none;
-      transform: translateY(6px);
-      transition: all 0.2s ease;
-      z-index: 50;
-    }
-
-    .status-toast.show {
-      opacity: 1;
-      transform: translateY(0);
-    }
+    .toast.show { display: block; }
   </style>
 </head>
 <body>
   <header class="topbar">
     <div class="brand">
-      <span class="brand-dot"></span>
+      <span class="dot"></span>
       <strong>WAVES Packaging CAD Studio</strong>
-      <span class="badge">v0.4 Standalone</span>
+      <span class="badge">v0.5 Ready</span>
     </div>
     <div class="toolbar">
       <button type="button" id="btn-new" class="btn">جديد</button>
       <button type="button" id="btn-open" class="btn">فتح WPCAD</button>
       <button type="button" id="btn-save" class="btn btn-primary">حفظ WPCAD</button>
       <button type="button" id="btn-import" class="btn">استيراد SVG/PDF/AI</button>
-      <button type="button" id="btn-add-rect" class="btn">+ مستطيل قص</button>
-      <button type="button" id="btn-reset-els" class="btn">إعادة ضبط العناصر</button>
+      <button type="button" id="btn-add-rect" class="btn">+ عنصر قص</button>
       <button type="button" id="btn-export-svg" class="btn">تصدير SVG</button>
       <button type="button" id="btn-export-png" class="btn">تصدير PNG</button>
       <button type="button" id="btn-undo" class="btn">تراجع</button>
@@ -381,1014 +136,613 @@
     </div>
   </header>
 
-  <input id="file-open-input" type="file" accept=".wpcad,.json" hidden />
-  <input id="file-import-input" type="file" accept=".svg,.pdf,.ai,image/svg+xml" hidden />
+  <input id="open-file" type="file" accept=".wpcad,.json" hidden />
+  <input id="import-file" type="file" accept=".svg,.pdf,.ai,image/svg+xml" hidden />
 
   <main class="workspace">
-    <aside class="sidebar">
+    <div class="col">
       <div class="panel">
         <h3>الأقسام</h3>
-        <div id="category-tabs" class="tabs"></div>
+        <div id="cat-tabs" class="tabs"></div>
       </div>
-      <div class="panel flex-grow">
-        <div class="panel-header">
+      <div class="panel">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
           <h3>المكتبة (<span id="preset-count">0</span>)</h3>
-          <input id="preset-search" type="search" placeholder="بحث..." />
+          <input id="preset-search" type="search" placeholder="بحث..." style="width:115px;" />
         </div>
-        <div id="preset-list" class="preset-list"></div>
+        <div id="preset-list" class="list-box"></div>
       </div>
-    </aside>
+    </div>
 
-    <section class="center-stage">
-      <div class="cad-card">
-        <div class="cad-card-header">
-          <span>مخطط الداي كات (2D Dieline) — <strong id="active-title"></strong></span>
-          <span class="hint">اسحب أي عنصر لتحريكه · العناصر: <strong id="el-count">0</strong></span>
+    <div class="stage">
+      <div class="card">
+        <div class="card-head">
+          <span>مخطط 2D Dieline — <strong id="active-name"></strong></span>
+          <span style="color:var(--muted);font-size:11px;">اسحب أي عنصر · العدد: <strong id="el-count">0</strong></span>
         </div>
-        <div id="dieline-wrap" class="dieline-wrap"></div>
+        <div id="dieline-box" class="canvas-area"></div>
       </div>
 
-      <div class="cad-card">
-        <div class="cad-card-header">
-          <span>معاينة الطي التفاعلية المغلقة (3D Preview)</span>
-          <div class="fold-control">
-            <button type="button" id="btn-close-box" class="btn">إغلاق كامل 100%</button>
-            <button type="button" id="btn-open-box" class="btn">فتح 0%</button>
-            <label for="fold-slider" style="flex-direction:row;align-items:center;gap:6px;">
-              نسبة الطي: <strong id="fold-val">100%</strong>
-            </label>
-            <input id="fold-slider" type="range" min="0" max="100" value="100" />
+      <div class="card">
+        <div class="card-head">
+          <span>معاينة الطي 3D</span>
+          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+            <button type="button" id="btn-close-100" class="btn">إغلاق 100%</button>
+            <button type="button" id="btn-open-0" class="btn">فتح 0%</button>
+            <span style="font-size:11px;">الطي: <strong id="fold-label">100%</strong></span>
+            <input id="fold-range" type="range" min="0" max="100" value="100" />
           </div>
         </div>
-        <div id="viewer3d-wrap" class="viewer3d-wrap"></div>
+        <div id="view3d-box" class="canvas-area"></div>
       </div>
-    </section>
+    </div>
 
-    <aside class="inspector">
+    <div class="col">
       <div class="panel">
         <h3>الأبعاد (مم)</h3>
         <div class="grid-2">
-          <label>الطول L <input id="inp-length" type="number" step="0.5" /></label>
-          <label>العرض W <input id="inp-width" type="number" step="0.5" /></label>
-          <label>الارتفاع H <input id="inp-height" type="number" step="0.5" /></label>
-          <label>السماكة <input id="inp-thickness" type="number" step="0.05" /></label>
-          <label>لسان اللصق <input id="inp-glue" type="number" step="0.5" /></label>
-          <label>لسان الغطاء <input id="inp-tuck" type="number" step="0.5" /></label>
+          <label>الطول L <input id="dim-l" type="number" step="0.5" /></label>
+          <label>العرض W <input id="dim-w" type="number" step="0.5" /></label>
+          <label>الارتفاع H <input id="dim-h" type="number" step="0.5" /></label>
+          <label>السماكة <input id="dim-t" type="number" step="0.05" /></label>
+          <label>لسان اللصق <input id="dim-g" type="number" step="0.5" /></label>
+          <label>لسان الغطاء <input id="dim-tk" type="number" step="0.5" /></label>
         </div>
-        <button type="button" id="btn-apply-dims" class="btn btn-primary full-w">تطبيق الأبعاد</button>
+        <button type="button" id="btn-apply-dims" class="btn btn-primary" style="margin-top:8px;">تطبيق الأبعاد</button>
       </div>
 
-      <div class="panel flex-grow">
-        <h3>اتجاه الطي لكل مفصلة (IN / OUT)</h3>
-        <div id="folds-list" class="folds-list"></div>
+      <div class="panel">
+        <h3>اتجاه الطي (IN / OUT)</h3>
+        <div id="folds-box" class="list-box"></div>
       </div>
 
       <div class="panel">
         <h3>صور الأوجه (Faces)</h3>
-        <div id="faces-list" class="faces-list"></div>
+        <div id="faces-box" class="list-box"></div>
       </div>
-    </aside>
+    </div>
   </main>
 
-  <div id="status-toast" class="status-toast"></div>
+  <div id="toast" class="toast"></div>
 
   <script>
-    const BOX_NAMES = [
-      'علبة تقويم مستقيمة (Straight Tuck)', 'علبة تقويم عكسية (Reverse Tuck)', 'علبة قفل ذاتي سفلي (Auto-Lock Bottom)',
-      'علبة قفل سناب لوك (1-2-3 Snap Lock)', 'علبة غطاء كامل تلسكوبي (Full Telescope)', 'علبة غطاء جزئي (Partial Telescope)',
-      'علبة وسادة هدايا (Pillow Box)', 'علبة هرمية رباعية (Pyramid Box)', 'علبة سداسية الأضلاع (Hexagon Box)',
-      'علبة مثمنة الأضلاع (Octagon Box)', 'علبة درج وسحب (Sleeve & Drawer)', 'علبة كتاب مغناطيسي (Book Gift Box)',
-      'علبة كم تغليف خارجي (Outer Sleeve)', 'علبة كاميرا ومايكرو (Micro Cam Carton)', 'علبة عطور كلاسيكية (Perfume Tuck Box)',
-      'علبة مستحضرات تجميل (Cosmetic Carton)', 'علبة أدوية بلسان أمان (Pharma Lock Box)', 'علبة إلكترونيات مبطنة (Electronics Box)',
-      'علبة أحذية بغطاء متصل (Shoe Box Hinged)', 'علبة بيتزا مضلعة (Corrugated Pizza)', 'علبة شحن بريدية (Mailer Roll-End Tuck)',
-      'علبة شحن قفل أمامي (Mailer Front Lock)', 'علبة شحن بدون لاصق (Glue-Free Mailer)', 'علبة حلويات بواجهة شفافة (Bakery Window Box)',
-      'علبة كيك مربعة (Cake Box)', 'علبة كب كيك مقسمة (Cupcake Insert Box)', 'علبة شوكولاتة فاخرة (Praline Box)',
-      'علبة شاي أو أعشاب (Tea Carton)', 'علبة قهوة مطحونة (Coffee Box)', 'علبة مكسرات وسناكس (Snack Carton)',
-      'علبة مجوهرات صغيرة (Jewelry Box)', 'علبة ساعات فاخرة (Watch Box)', 'علبة نظارات صلبة (Eyewear Box)',
-      'علبة زجاجات مقسمة (Bottle Divider Box)', 'علبة شموع معطرة (Candle Box)', 'علبة صابون حرفي (Soap Carton)',
-      'علبة فلاشات وكروت NFC (NFC Card Box)', 'علبة أقراص أو بطاقات (Media Sleeve)', 'علبة معلاق عرض (Hang-Tab Display Box)',
-      'علبة عرض رفوف (PDQ Shelf Display)', 'علبة هدايا بمقبض علوي (Gable Handle Box)', 'علبة حقيبة يد كرتونية (Carry-Out Carton)',
-      'علبة مثلثة للبيتزا أو الكيك (Wedge Slice Box)', 'علبة مستطيلة طويلة (Long Slim Carton)', 'علبة مربعة مسطحة (Flat Square Mailer)',
-      'علبة مزدوجة الجدار (Double Wall Box)', 'علبة قفل غطاء جانبي (Side-Lock Carton)', 'علبة بفتحة إصبع سهلة (Thumb-Cut Box)',
-      'علبة أرشيف وملفات (Archive Box)', 'علبة لعب أطفال (Toy Display Box)', 'علبة فواكه أو خضار (Produce Crate Box)',
-      'علبة كمامات أو مستلزمات (Dispenser Box)', 'علبة هدايا موسمية (Seasonal Gift Box)', 'علبة عينات تجارية (Sample Mailer)',
-      'علبة فاخرة بقاعدة صلبة (Rigid Base Box)', 'علبة منزلق مزدوج (Double Drawer)', 'علبة زوايا معززة (Corner-Lock Tray)',
-      'علبة كرتون عرض طولي (Countertop Dispenser)', 'علبة تغليف قطع غيار (Spare Parts Box)', 'علبة مخصصة بمقاسات حرة (Custom Parametric Box)'
-    ];
+    (function () {
+      const makeList = (prefix, titleAr, titleEn, count = 60) =>
+        Array.from({ length: count }, (_, i) => ({
+          id: `${prefix}-${i + 1}`,
+          name: `${titleAr} #${i + 1} (${titleEn} ${i + 1})`
+        }));
 
-    const CONTAINER_NAMES = [
-      'حاوية طعام ورقية مستطيلة (Food Pail)', 'حاوية نودلز وباستا (Noodle Box)', 'حاوية بطاطس مقلية (French Fry Scoop)',
-      'حاوية برجر صدفي (Clamshell Burger)', 'حاوية وجبات سريعة (Meal Box)', 'حاوية سلطة بغطاء (Salad Bowl Carton)',
-      'حاوية آيس كريم مخروطية (Ice Cream Sleeve)', 'حاوية مشروبات ساخنة (Hot Cup Sleeve)', 'حامل أكواب مزدوج (2-Cup Carrier)',
-      'حامل أكواب رباعي (4-Cup Carrier)', 'صينية تقديم مفتوحة (Open Food Tray)', 'صينية سناكس سينما (Nachos & Popcorn Tray)',
-      'حاوية فواكه مثقبة (Ventilated Produce Tray)', 'حاوية بيض أو كبسولات (Egg/Pod Carton)', 'حاوية مسحوق أو حبيبات (Pour-Spout Container)',
-      'حاوية منظفات كرتونية (Detergent Carton)', 'حاوية أسمدة أو بذور (Agro Seed Box)', 'حاوية مسامير تثبيت (Hardware Bin)',
-      'حاوية قطع إلكترونية (Component Bin)', 'حاوية تخزين مكتبية (Desk Organizer Tray)', 'حاوية أرشيف قياسية (File Storage Bin)',
-      'حاوية شحن تجميعية (Master Carton)', 'حاوية فاصل داخلي متقاطع (Cross Partition)', 'حاوية بطانة داخلية (Inner Liner Tray)',
-      'حاوية وسادة زاوية (Edge Protector)', 'حاوية غطاء علوي وسفلي (Top-Bottom Rigid)', 'حاوية اسطوانية كرتونية (Composite Tube)',
-      'حاوية هدايا اسطوانية (Round Gift Tube)', 'حاوية بوستر أو مخططات (Mailing Tube)', 'حاوية مزدوجة الطبقات (Double-Ply Container)',
-      'حاوية بفتحة صب (Pour Tab Container)', 'حاوية عرض منتجات معلقة (Pegboard Container)', 'حاوية سلة عرض (Dump Bin)',
-      'حاوية توزيع مناديل (Tissue Box)', 'حاوية عينات مخبرية (Lab Sample Box)', 'حاوية أدوات رسم وهندسة (Drafting Tube)',
-      'حاوية كابلات وأسلاك (Cable Box)', 'حاوية شواحن ومحولات (Adapter Box)', 'حاوية مستلزمات طبية (Medical Kit Box)',
-      'حاوية منتجات بيطرية (Pet Care Box)', 'حاوية عطور فاخرة (Luxury Flacon Box)', 'حاوية زيوت عطرية (Essential Oil Box)',
-      'حاوية مكملات غذائية (Supplement Carton)', 'حاوية مستلزمات مكتبية (Stationery Box)', 'حاوية ملفات معلقة (Hanging Folder Box)',
-      'حاوية عرض كاونتر (Counter Display)', 'حاوية شحن مسطحة (Flat Pack Container)', 'حاوية تقوية زوايا (Corner Guard)',
-      'حاوية حماية حواف (Edge Guard)', 'حاوية نقل عينات (Specimen Box)', 'حاوية منتجات يدوية (Handmade Craft Box)',
-      'حاوية هدايا شركات (Corporate Kit Box)', 'حاوية مستلزمات حفلات (Party Favor Box)', 'حاوية تخزين منزلية (Home Storage Box)',
-      'حاوية أحذية رياضية (Sneaker Box)', 'حاوية ملابس مطوية (Apparel Box)', 'حاوية إكسسوارات شعر (Hair Access Box)',
-      'حاوية جوارب (Hosiery Box)', 'حاوية مستلزمات سفر (Travel Kit Box)', 'حاوية متعددة الأقسام (Multi-Cell Container)'
-    ];
+      const CATS = {
+        boxes: { label: 'العلب (Boxes)', items: makeList('box', 'علبة داي كات', 'Box', 60) },
+        containers: { label: 'الحاويات (Containers)', items: makeList('cont', 'حاوية تغليف', 'Container', 60) },
+        locks: { label: 'القفلات (Locks)', items: makeList('lock', 'نظام قفل ولسان', 'Lock', 60) },
+        stickers: { label: 'الاستيكرات (Stickers)', items: makeList('stk', 'استيكر قص', 'Sticker', 60) },
+        flyers: { label: 'الفلاير (Flyers)', items: makeList('fly', 'فلاير / بروشور', 'Flyer', 60) },
+        menus: { label: 'المنيو (Menus)', items: makeList('menu', 'منيو مطعم', 'Menu', 60) }
+      };
 
-    const LOCK_TYPES = [
-      'قفل لسان تقويم قياسي (Standard Tuck Flap)', 'قفل عكسي مع شق أمان (Reverse Tuck + Slit)',
-      'قفل قاع أوتوماتيكي (Crash / Auto-Lock Bottom)', 'قفل 1-2-3 متشابك (1-2-3 Snap Lock)',
-      'قفل لسان غبار جانبي (Dust Flap Lock)', 'قفل أمان مزدوج الشق (Double-Slit Security Lock)',
-      'قفل بدون لاصق متداخل (Glue-Free Interlock)', 'قفل غطاء أمامي بلسان (Front Tuck Lock)',
-      'قفل زوايا معشق (Tab-and-Slot Corner)', 'قفل درج جانبي مانع للانزلاق (Drawer Stop Lock)',
-      'قفل كم متداخل (Sleeve Friction Lock)', 'قفل غطاء كاميرا مزدوج (Camera Flap Lock)',
-      'قفل أمان دوائي مع شق تمزق (Tamper-Evident Tear Lock)', 'قفل لسان طويل مقوى (Reinforced Long Tuck)',
-      'قفل غطاء علوي بقفل سفلي (Tuck Top / Snap Bottom)', 'قفل صندوق بيتزا متشابك (Pizza Tab Lock)',
-      'قفل شحن بأجنحة جانبية (Mailer Side-Wing Lock)', 'قفل قبضة يد متداخلة (Handle Lock Flap)',
-      'قفل فاصل داخلي متعاشق (Interlocking Divider)', 'قفل غطاء وسادة (Pillow Tuck Lock)',
-      'قفل هرمي بألسنة متقاطعة (Pyramid Interlock)', 'قفل سداسي بلسان تثبيت (Hex Tuck Lock)',
-      'قفل مثمن بلسان تثبيت (Octagon Tuck Lock)', 'قفل لسان منحني سهل الإدخال (Curved Entry Tuck)',
-      'قفل بزاوية 45 درجة (45° Bevel Lock)', 'قفل لسان مزدوج الطبقات (Double-Ply Tuck)',
-      'قفل شق إبهام لتسهيل الفتح (Thumb-Notch Lock)', 'قفل خط تمزق (Perforation Tear Strip)',
-      'قفل لسان سفلي متقاطع (Key-Lock Bottom)', 'قفل شريط لاصق مدمج (Peel & Seal Flap)',
-      'قفل غطاء مغناطيسي مخفي (Concealed Magnet Flap)', 'قفل شريط تثبيت علوي (Top Locking Tab)',
-      'قفل قاعدة صينية معشقة (Tray Corner Lock)', 'قفل لسان أمان للأطفال (Child-Resistant Tuck)',
-      'قفل غطاء جانبي بلسان (Side Tuck Flap)', 'قفل تثبيت زجاجات (Bottle Neck Lock)',
-      'قفل عرض معلق (Hang-Tab Lock)', 'قفل شق تثبيت بطاقة (Card Slot Lock)',
-      'قفل لسان داخلي مانع للغبار (Inner Dust Tuck)', 'قفل غطاء تلسكوبي محكم (Telescope Friction Fit)',
-      'قفل أجنحة شحن مطوية (Mailer Dust Wing)', 'قفل لسان مائل لتقليل الاحتكاك (Chamfered Tuck)',
-      'قفل غطاء صندوق هدايا (Gift Lid Lock)', 'قفل قاعدة مزدوجة القوة (Heavy-Duty Bottom Lock)',
-      'قفل لسان تثبيت عينة (Sample Tuck Lock)', 'قفل شق تثبيت كرت NFC (NFC Slot Lock)',
-      'قفل تثبيت أسطواني (Tube End Cap)', 'قفل لسان سفلي سريع (Quick-Fold Bottom)',
-      'قفل غطاء علوي متقاطع (Cross-Fold Top)', 'قفل تثبيت فاصل (Partition Lock Tab)',
-      'قفل لسان مانع للفتح العشوائي (Anti-Pop Tuck)', 'قفل غطاء شحن مضلع (Corrugated Tuck)',
-      'قفل لسان تثبيت عرض (Display Lock Tab)', 'قفل شق إغلاق سريع (Snap-In Tab)',
-      'قفل أمان تغليف غذائي (Food-Safe Tab Lock)', 'قفل لسان مزدوج للعلب الطويلة (Long-Box Dual Tuck)',
-      'قفل تثبيت زاوية حادة (Sharp-Angle Lock)', 'قفل لسان بزاوية مريحة (Ergonomic Tuck)',
-      'قفل غطاء علوي متداخل (Overlapping Top Lock)', 'قفل مخصص قابل للتعديل (Custom Parametric Lock)'
-    ];
+      const FACES = [
+        { key: 'front', label: 'الأمامي (Front)' },
+        { key: 'right', label: 'الأيمن (Right)' },
+        { key: 'back', label: 'الخلفي (Back)' },
+        { key: 'left', label: 'الأيسر (Left)' },
+        { key: 'glue', label: 'لسان اللصق (Glue)' }
+      ];
 
-    const STICKER_NAMES = [
-      'استيكر دائري كلاسيكي (Circle Sticker)', 'استيكر بيضاوي (Oval Sticker)', 'استيكر مستطيل بزوايا دائرية (Rounded Rect)',
-      'استيكر مربع (Square Sticker)', 'استيكر قص حر على الشكل (Die-Cut Custom)', 'استيكر ختم أمان (Tamper Seal Sticker)',
-      'استيكر لاصق علب وطرود (Parcel Seal)', 'استيكر باركود و QR (QR / Barcode Label)', 'استيكر منتجات غذائية (Food Label)',
-      'استيكر عطور ومستحضرات (Cosmetic Label)', 'استيكر زجاجات دائرية (Bottle Wrap Label)', 'استيكر أكياس قهوة (Coffee Bag Sticker)',
-      'استيكر شريط لاصق بعرض مخصص (Tape Strip)', 'استيكر شعار دائري صغير (Mini Logo Seal)', 'استيكر تحذير وهش (Fragile Sticker)',
-      'استيكر شكر للعملاء (Thank You Sticker)', 'استيكر عروض وخصومات (Promo Badge Sticker)', 'استيكر NFC ذكي (NFC Smart Tag)',
-      'استيكر شفاف مقاومة للماء (Clear Waterproof)', 'استيكر فضي أو ذهبي معدني (Metallic Foil Label)', 'استيكر هولوغرافي أصلي (Holographic Seal)',
-      'استيكر نصف قص للتقشير السهل (Kiss-Cut Sticker)', 'استيكر شيت استيكرات A4/A3 (Sticker Sheet)', 'استيكر قلب (Heart Sticker)',
-      'استيكر نجمة (Star Sticker)', 'استيكر سداسي (Hexagon Label)', 'استيكر درع أو شارة (Badge Sticker)',
-      'استيكر شريط ختم علوي (Top Seal Strip)', 'استيكر مواصفات ومكونات (Ingredients Label)', 'استيكر تاريخ وصلاحية (Batch & Expiry)',
-      'استيكر صنع بحب / محلي (Handcrafted Label)', 'استيكر شحن سريع (Express Shipping)', 'استيكر افتتاح / هدية (Gift Seal)',
-      'استيكر مقاسات وألوان (Size/Variant Dot)', 'استيكر رقم تسلسلي (Serial Number Tag)', 'استيكر ضمان (Warranty Void Label)',
-      'استيكر ترويجي موسمي (Eid / Ramadan Seal)', 'استيكر مطاعم وكافيهات (Cafe Seal)', 'استيكر صيدليات (Pharmacy Label)',
-      'استيكر إلكترونيات (Tech Spec Label)', 'استيكر ألعاب أطفال (Kids Toy Sticker)', 'استيكر كروت هدايا (Gift Card Seal)',
-      'استيكر تغليف حراري (Thermal Label)', 'استيكر ورق كرافت طبيعي (Kraft Sticker)', 'استيكر مطفي فاخر (Matte Laminated)',
-      'استيكر لامع عالي التباين (Gloss Sticker)', 'استيكر قابل للإزالة (Removable Label)', 'استيكر قوي الالتصاق (High-Tack Label)',
-      'استيكر مزدوج الوجه (Double-Sided Decal)', 'استيكر نافذة أو واجهة (Window Cling)', 'استيكر ملصق أرضي (Floor Decal)',
-      'استيكر ملصق حائط (Wall Decal)', 'استيكر ملصق لابتوب (Laptop Skin)', 'استيكر ملصق جوال (Phone Sticker)',
-      'استيكر شريط عريض للعلب (Box Belly Band)', 'استيكر علامة سعر (Price Tag Sticker)', 'استيكر تصنيف (Category Tag)',
-      'استيكر تنبيه تعليمات (Instruction Label)', 'استيكر عينة مجانية (Free Sample Label)', 'استيكر مخصص بأبعاد حرة (Custom Sticker)'
-    ];
+      function toast(msg) {
+        const el = document.getElementById('toast');
+        el.textContent = msg;
+        el.classList.add('show');
+        clearTimeout(toast._timer);
+        toast._timer = setTimeout(() => el.classList.remove('show'), 2200);
+      }
 
-    const FLYER_NAMES = [
-      'فلاير A5 وجه واحد (A5 Single Sided)', 'فلاير A5 وجهين (A5 Double Sided)', 'فلاير A4 دعائي (A4 Promo Flyer)',
-      'فلاير DL طولي (DL Rack Card)', 'فلاير A6 جيب (A6 Pocket Flyer)', 'بروشور مطوي ثنائي (Bi-Fold Brochure)',
-      'بروشور مطوي ثلاثي (Tri-Fold Brochure)', 'بروشور مطوي Z-Fold (Z-Fold Brochure)', 'بروشور مطوي نافذة (Gate-Fold Brochure)',
-      'فلاير مربع 15×15 سم (Square 15x15 Flyer)', 'فلاير مربع 21×21 سم (Square 21x21 Flyer)', 'فلاير افتتاح فرع (Grand Opening)',
-      'فلاير عروض نهاية الأسبوع (Weekend Offer)', 'فلاير قائمة خدمات (Services Sheet)', 'فلاير عقاري (Real Estate Flyer)',
-      'فلاير طبي وعيادات (Clinic Flyer)', 'فلاير تعليمي وكورسات (Courses Flyer)', 'فلاير مطاعم وتوصيل (Delivery Flyer)',
-      'فلاير فعاليات ومؤتمرات (Event Flyer)', 'فلاير تخفيضات كبرى (Mega Sale)', 'فلاير بطاقة دعوة (Invitation Card)',
-      'فلاير كتالوج مصغر (Mini Catalog)', 'فلاير تعريف شركة (Company Profile)', 'فلاير منتجات جديدة (New Arrivals)',
-      'فلاير اشتراكات وباقات (Packages Flyer)', 'فلاير صيانة ودعم (Maintenance Flyer)', 'فلاير سياحة ورحلات (Travel Flyer)',
-      'فلاير أزياء وموضة (Fashion Lookbook)', 'فلاير إلكترونيات (Electronics Promo)', 'فلاير سيارات وخدمات (Auto Service)',
-      'فلاير لياقة وجيم (Fitness Flyer)', 'فلاير تجميل وسبا (Beauty & Spa)', 'فلاير هدايا ومناسبات (Occasion Flyer)',
-      'فلاير موسمي (Seasonal Campaign)', 'فلاير إعلاني مقصوص (Die-Cut Flyer)', 'فلاير معلق على الباب (Door Hanger)',
-      'فلاير إرشادات استخدام (User Guide Sheet)', 'فلاير مقارنة باقات (Comparison Sheet)', 'فلاير إعلان وظائف (Hiring Flyer)',
-      'فلاير تبرعات ومبادرات (Charity Flyer)', 'فلاير معرض تجاري (Expo Flyer)', 'فلاير نشرة إخبارية (Newsletter)',
-      'فلاير جدول مواعيد (Schedule Sheet)', 'فلاير قسيمة خصم (Voucher Flyer)', 'فلاير إعلان تطبيق أو موقع (App/Web Launch)',
-      'فلاير مطبعة وتصميم (Printing Services)', 'فلاير دعاية محلية (Local Business)', 'فلاير مهرجان أو حفل (Festival Flyer)',
-      'فلاير إعلانات مبوبة (Classified Sheet)', 'فلاير تعريف منتج واحد (Single Product)', 'فلاير باقة زفاف (Wedding Package)',
-      'فلاير خدمات توصيل سريع (Fast Delivery)', 'فلاير عروض عائلية (Family Bundle)', 'فلاير طلابي وجامعي (Student Offer)',
-      'فلاير تقني وبرمجي (Tech Service)', 'فلاير ديكور وتصميم داخلي (Interior Design)', 'فلاير أغذية عضوية (Organic Promo)',
-      'فلاير مخبز وحلويات (Bakery Flyer)', 'فلاير مشروبات وعصائر (Juice Bar Flyer)', 'فلاير مخصص بمقاس حر (Custom Flyer)'
-    ];
-
-    const MENU_NAMES = [
-      'منيو طاولة A4 (A4 Table Menu)', 'منيو طاولة A5 (A5 Table Menu)', 'منيو مطوي ثنائي (Bi-Fold Menu)',
-      'منيو مطوي ثلاثي (Tri-Fold Menu)', 'منيو كافيه ومشروبات (Cafe & Drinks)', 'منيو مطعم مشويات (Grill Restaurant)',
-      'منيو مأكولات بحرية (Seafood Menu)', 'منيو شاورما وسوري (Syrian & Shawarma)', 'منيو بيتزا وبرجر (Pizza & Burger)',
-      'منيو حلويات ومخبوزات (Dessert & Bakery)', 'منيو إفطار وصباحي (Breakfast Menu)', 'منيو وجبات عائلية (Family Combo Menu)',
-      'منيو توصيل منزلي (Delivery Menu)', 'منيو ساندوتشات وسناكس (Snacks Menu)', 'منيو عصائر وميلك شيك (Juice & Shake)',
-      'منيو مقبلات وسلطات (Appetizers Menu)', 'منيو أطفال (Kids Menu)', 'منيو موسمي خاص (Seasonal Special)',
-      'منيو رمضان وعزومات (Ramadan Feast Menu)', 'منيو حامل طاولة هرمي (Table Tent Menu)', 'منيو لوحة حائطية (Wall Menu Board)',
-      'منيو رقمي / QR (QR Digital Menu)', 'منيو مخرم حلقي (Spiral / Ring Menu)', 'منيو بغلاف جلدي (Hardcover Menu)',
-      'منيو بلاستيك / سلوفان (Laminated Menu)', 'منيو ورق كرافت (Kraft Menu)', 'منيو فاخر بذهبي (Foil Accent Menu)',
-      'منيو فطور فندقي (Hotel Breakfast)', 'منيو خدمة غرف (Room Service)', 'منيو صالة ألعاب (Lounge Menu)',
-      'منيو مطعم شرقي (Oriental Cuisine)', 'منيو إيطالي (Italian Menu)', 'منيو آسيوي (Asian Menu)',
-      'منيو صحي ودايت (Healthy & Diet)', 'منيو نباتي (Vegan Menu)', 'منيو قهوة مختصة (Specialty Coffee)',
-      'منيو آيس كريم (Gelato Menu)', 'منيو وافل وكريب (Waffle & Crepe)', 'منيو فطائر ومعجنات (Pastry Menu)',
-      'منيو سحور (Suhoor Menu)', 'منيو غداء عمل (Business Lunch)', 'منيو بوفيه مفتوح (Buffet Menu)',
-      'منيو حفلات وبوفيهات (Catering Menu)', 'منيو قائمة أسعار (Price List Menu)', 'منيو عروض اليوم (Daily Specials)',
-      'منيو مشروبات باردة (Cold Beverages)', 'منيو شاي وأعشاب (Tea Menu)', 'منيو مقبلات ساخنة (Hot Starters)',
-      'منيو أطباق رئيسية (Main Courses)', 'منيو أطباق جانبية (Side Dishes)', 'منيو صوصات وإضافات (Sauces & Extras)',
-      'منيو بوكسات ومشاركات (Sharing Boxes)', 'منيو عروض الطلاب (Student Menu)', 'منيو فرع طنطا (Tanta Branch Menu)',
-      'منيو فرع جديد (New Branch Menu)', 'منيو فروع متعددة (Multi-Branch Menu)', 'منيو مصور بالكامل (Photo Menu)',
-      'منيو مختصر سريع (Express Menu)', 'منيو عربي / إنجليزي (Bilingual AR/EN)', 'منيو مخصص بمقاس حر (Custom Menu)'
-    ];
-
-    const CATEGORIES = {
-      boxes: { label: 'العلب (Boxes)', items: BOX_NAMES.map((name, i) => ({ id: `box-${i+1}`, name, foldDirection: 'in', glueDirection: 'in' })) },
-      containers: { label: 'الحاويات (Containers)', items: CONTAINER_NAMES.map((name, i) => ({ id: `cont-${i+1}`, name, foldDirection: 'in', glueDirection: 'in' })) },
-      locks: { label: 'القفلات (Locks)', items: LOCK_TYPES.map((name, i) => ({ id: `lock-${i+1}`, name, foldDirection: 'in', glueDirection: 'in' })) },
-      stickers: { label: 'الاستيكرات (Stickers)', items: STICKER_NAMES.map((name, i) => ({ id: `stk-${i+1}`, name })) },
-      flyers: { label: 'الفلاير (Flyers)', items: FLYER_NAMES.map((name, i) => ({ id: `fly-${i+1}`, name, folds: name.includes('ثلاثي') || name.includes('Tri-Fold') || name.includes('Z-Fold') ? 2 : (name.includes('ثنائي') || name.includes('Bi-Fold') ? 1 : 0) })) },
-      menus: { label: 'المنيو (Menus)', items: MENU_NAMES.map((name, i) => ({ id: `menu-${i+1}`, name, folds: name.includes('ثلاثي') || name.includes('Tri-Fold') ? 2 : (name.includes('ثنائي') || name.includes('Bi-Fold') ? 1 : 0) })) }
-    };
-
-    const FACE_KEYS = [
-      { key: 'front', label: 'الوجه الأمامي (Front / L1)' },
-      { key: 'right', label: 'الجانب الأيمن (Right / W1)' },
-      { key: 'back', label: 'الوجه الخلفي (Back / L2)' },
-      { key: 'left', label: 'الجانب الأيسر (Left / W2)' },
-      { key: 'glue', label: 'لسان اللصق (Glue Flap)' }
-    ];
-
-    function showToast(msg) {
-      const el = document.getElementById('status-toast');
-      el.textContent = msg;
-      el.classList.add('show');
-      clearTimeout(showToast._t);
-      showToast._t = setTimeout(() => el.classList.remove('show'), 2400);
-    }
-
-    function createDefaultParams(category = 'boxes', preset = null) {
-      if (['stickers', 'flyers', 'menus'].includes(category)) {
-        const isSticker = category === 'stickers';
+      function defaultParams(cat, preset) {
+        const isFlat = ['stickers', 'flyers', 'menus'].includes(cat);
         return {
-          category,
-          presetName: preset?.name || (isSticker ? 'استيكر دائري كلاسيكي' : 'فلاير / منيو'),
-          width: isSticker ? 80 : 210,
-          height: isSticker ? 80 : 297,
-          thickness: isSticker ? 0.2 : 0.35,
-          glueFlap: 0,
-          tuckFlap: 0,
-          glueDirection: 'in',
-          folds: preset?.folds ? Array.from({ length: preset.folds }, (_, idx) => ({
-            id: `fold-${idx+1}`,
-            label: `طية ${idx+1}`,
-            positionRatio: (idx + 1) / (preset.folds + 1),
-            direction: 'in'
-          })) : []
+          cat,
+          name: preset ? preset.name : CATS[cat].items[0].name,
+          L: isFlat ? 210 : 280,
+          W: isFlat ? 148 : 60,
+          H: isFlat ? 210 : 315,
+          T: 0.5,
+          G: isFlat ? 0 : 18,
+          TK: isFlat ? 0 : 35,
+          folds: isFlat ? [] : [
+            { id: 'glue', label: 'لسان اللصق (Glue)', dir: 'in' },
+            { id: 'p1', label: 'طية اللوح 1', dir: 'in' },
+            { id: 'p2', label: 'طية اللوح 2', dir: 'in' },
+            { id: 'p3', label: 'طية اللوح 3', dir: 'in' },
+            { id: 'top', label: 'الغطاء العلوي', dir: 'in' },
+            { id: 'bot', label: 'القاعدة السفلية', dir: 'in' }
+          ]
         };
       }
 
-      return {
-        category,
-        presetName: preset?.name || 'علبة تقويم مستقيمة (Straight Tuck)',
-        length: 280,
-        width: 60,
-        height: 315,
-        thickness: 0.5,
-        glueFlap: 18,
-        tuckFlap: 35,
-        glueDirection: preset?.glueDirection || 'in',
-        folds: [
-          { id: 'glue-crease', label: 'طية لسان اللصق (Glue Flap)', kind: 'glue', direction: preset?.glueDirection || 'in' },
-          { id: 'panel-1', label: 'حافة اللوح 1 (L → W)', kind: 'panel', direction: preset?.foldDirection || 'in' },
-          { id: 'panel-2', label: 'حافة اللوح 2 (W → L)', kind: 'panel', direction: preset?.foldDirection || 'in' },
-          { id: 'panel-3', label: 'حافة اللوح 3 (L → W)', kind: 'panel', direction: preset?.foldDirection || 'in' },
-          { id: 'top-tuck', label: 'طية الغطاء العلوي (Top Tuck)', kind: 'top', direction: 'in' },
-          { id: 'bottom-tuck', label: 'طية القاعدة السفلية (Bottom Tuck)', kind: 'bottom', direction: 'in' }
-        ]
-      };
-    }
-
-    function buildDielineModel(params) {
-      if (['stickers', 'flyers', 'menus'].includes(params.category)) {
-        const w = Number(params.width) || 100;
-        const h = Number(params.height) || 100;
-        const creases = (params.folds || []).map((f, idx) => {
-          const x = +(w * (f.positionRatio || (idx + 1) / 2)).toFixed(2);
-          return { id: f.id, label: f.label, x1: x, y1: 0, x2: x, y2: h };
-        });
+      function buildModel(p) {
+        if (['stickers', 'flyers', 'menus'].includes(p.cat)) {
+          const w = Number(p.L) || 120;
+          const h = Number(p.H) || 120;
+          return {
+            w, h,
+            creases: [],
+            els: [{ id: 'rect-main', d: `M 0 0 L ${w} 0 L ${w} ${h} L 0 ${h} Z`, dx: 0, dy: 0 }]
+          };
+        }
+        const L = Number(p.L) || 280;
+        const W = Number(p.W) || 60;
+        const H = Number(p.H) || 315;
+        const G = Number(p.G) || 18;
+        const TK = Number(p.TK) || 35;
+        const x0 = 0, xG = G, x1 = xG + L, x2 = x1 + W, x3 = x2 + L, x4 = x3 + W;
+        const y0 = 0, yT = TK, yB = yT + H, y1 = yB + TK;
         return {
-          width: w, height: h, creases,
-          elements: [{ id: 'cut-outer', d: `M 0 0 L ${w} 0 L ${w} ${h} L 0 ${h} Z`, dx: 0, dy: 0 }]
+          w: x4, h: y1,
+          els: [
+            { id: 'body', d: `M ${xG} ${yT} L ${x4} ${yT} L ${x4} ${yB} L ${xG} ${yB} Z`, dx: 0, dy: 0 },
+            { id: 'glue-flap', d: `M ${xG} ${yT + 4} L ${x0} ${yT + 10} L ${x0} ${yB - 10} L ${xG} ${yB - 4}`, dx: 0, dy: 0 },
+            { id: 'top-flap', d: `M ${xG + 2} ${yT} L ${xG + 6} ${y0} L ${x1 - 6} ${y0} L ${x1 - 2} ${yT}`, dx: 0, dy: 0 },
+            { id: 'bot-flap', d: `M ${xG + 2} ${yB} L ${xG + 6} ${y1} L ${x1 - 6} ${y1} L ${x1 - 2} ${yB}`, dx: 0, dy: 0 }
+          ],
+          creases: [
+            { x1: xG, y1: yT, x2: xG, y2: yB },
+            { x1: x1, y1: yT, x2: x1, y2: yB },
+            { x1: x2, y1: yT, x2: x2, y2: yB },
+            { x1: x3, y1: yT, x2: x3, y2: yB },
+            { x1: xG, y1: yT, x2: x4, y2: yT },
+            { x1: xG, y1: yB, x2: x4, y2: yB }
+          ]
         };
       }
 
-      const L = Number(params.length) || 280;
-      const W = Number(params.width) || 60;
-      const H = Number(params.height) || 315;
-      const glue = Number(params.glueFlap) || 18;
-      const tuck = Number(params.tuckFlap) || 35;
-
-      const x0 = 0, xGlue = glue, xP1 = xGlue + L, xP2 = xP1 + W, xP3 = xP2 + L, xEnd = xP3 + W;
-      const yTop = 0, yBodyTop = yTop + tuck, yBodyBot = yBodyTop + H, yBot = yBodyBot + tuck;
-
-      return {
-        width: xEnd,
-        height: yBot,
-        elements: [
-          { id: 'body-cut', d: `M ${xGlue} ${yBodyTop} L ${xEnd} ${yBodyTop} L ${xEnd} ${yBodyBot} L ${xGlue} ${yBodyBot} Z`, dx: 0, dy: 0 },
-          { id: 'glue-flap-cut', d: `M ${xGlue} ${yBodyTop + 4} L ${x0} ${yBodyTop + 10} L ${x0} ${yBodyBot - 10} L ${xGlue} ${yBodyBot - 4}`, dx: 0, dy: 0 },
-          { id: 'top-flap-cut', d: `M ${xGlue + 2} ${yBodyTop} L ${xGlue + 6} ${yTop} L ${xP1 - 6} ${yTop} L ${xP1 - 2} ${yBodyTop}`, dx: 0, dy: 0 },
-          { id: 'bottom-flap-cut', d: `M ${xGlue + 2} ${yBodyBot} L ${xGlue + 6} ${yBot} L ${xP1 - 6} ${yBot} L ${xP1 - 2} ${yBodyBot}`, dx: 0, dy: 0 }
-        ],
-        creases: [
-          { id: 'glue-crease', x1: xGlue, y1: yBodyTop, x2: xGlue, y2: yBodyBot },
-          { id: 'panel-1', x1: xP1, y1: yBodyTop, x2: xP1, y2: yBodyBot },
-          { id: 'panel-2', x1: xP2, y1: yBodyTop, x2: xP2, y2: yBodyBot },
-          { id: 'panel-3', x1: xP3, y1: yBodyTop, x2: xP3, y2: yBodyBot },
-          { id: 'top-tuck', x1: xGlue, y1: yBodyTop, x2: xEnd, y2: yBodyTop },
-          { id: 'bottom-tuck', x1: xGlue, y1: yBodyBot, x2: xEnd, y2: yBodyBot }
-        ]
-      };
-    }
-
-    function modelToSVG(model, elementsOverride = null) {
-      const els = elementsOverride || model.elements || [];
-      const creaseSvg = (model.creases || [])
-        .map(c => `<line data-crease-id="${c.id}" x1="${c.x1}" y1="${c.y1}" x2="${c.x2}" y2="${c.y2}" stroke="#ff6a00" stroke-width="1.4" stroke-dasharray="5,3" />`)
-        .join('
-    ');
-      const pathSvg = els
-        .map(el => {
-          const pathData = el.d || el.rawD || '';
-          return `<g transform="translate(${el.dx || 0}, ${el.dy || 0})" data-el-id="${el.id}"><path d="${pathData}" fill="rgba(255,106,0,0.03)" stroke="#e2e8f0" stroke-width="1.8" /></g>`;
-        })
-        .join('
-    ');
-
-      return `<?xml version="1.0" encoding="UTF-8"?>
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="-12 -12 ${model.width + 24} ${model.height + 24}" width="${model.width}mm" height="${model.height}mm">
-  <g id="cut-lines">${pathSvg}</g>
-  <g id="crease-lines">${creaseSvg}</g>
-</svg>`;
-    }
-
-    function parseVectorImport(name, text) {
-      const ext = (name.split('.').pop() || '').toLowerCase();
-      const imported = [];
-      if (ext === 'svg' || text.includes('<svg')) {
-        const doc = new DOMParser().parseFromString(text, 'image/svg+xml');
-        doc.querySelectorAll('path, rect, line, polygon, circle, ellipse').forEach((node, idx) => {
-          const tag = node.tagName.toLowerCase();
-          let d = '';
-          if (tag === 'path') d = node.getAttribute('d') || '';
-          else if (tag === 'rect') {
-            const x = parseFloat(node.getAttribute('x') || 0), y = parseFloat(node.getAttribute('y') || 0);
-            const w = parseFloat(node.getAttribute('width') || 0), h = parseFloat(node.getAttribute('height') || 0);
-            if (w > 0 && h > 0) d = `M ${x} ${y} L ${x+w} ${y} L ${x+w} ${y+h} L ${x} ${y+h} Z`;
-          } else if (tag === 'line') {
-            d = `M ${parseFloat(node.getAttribute('x1')||0)} ${parseFloat(node.getAttribute('y1')||0)} L ${parseFloat(node.getAttribute('x2')||0)} ${parseFloat(node.getAttribute('y2')||0)}`;
-          } else if (tag === 'polygon') {
-            const pts = (node.getAttribute('points') || '').trim().split(/[\s,]+/).filter(Boolean);
-            if (pts.length >= 4) {
-              d = `M ${pts[0]} ${pts[1]}`;
-              for (let i = 2; i < pts.length - 1; i += 2) d += ` L ${pts[i]} ${pts[i+1]}`;
-              d += ' Z';
-            }
-          } else if (tag === 'circle') {
-            const cx = parseFloat(node.getAttribute('cx') || 0), cy = parseFloat(node.getAttribute('cy') || 0), r = parseFloat(node.getAttribute('r') || 0);
-            if (r > 0) d = `M ${cx - r} ${cy} A ${r} ${r} 0 1 0 ${cx + r} ${cy} A ${r} ${r} 0 1 0 ${cx - r} ${cy} Z`;
-          } else if (tag === 'ellipse') {
-            const cx = parseFloat(node.getAttribute('cx') || 0), cy = parseFloat(node.getAttribute('cy') || 0);
-            const rx = parseFloat(node.getAttribute('rx') || 0), ry = parseFloat(node.getAttribute('ry') || 0);
-            if (rx > 0 && ry > 0) d = `M ${cx - rx} ${cy} A ${rx} ${ry} 0 1 0 ${cx + rx} ${cy} A ${rx} ${ry} 0 1 0 ${cx - rx} ${cy} Z`;
-          }
-          if (d.trim()) imported.push({ id: `imp-${Date.now()}-${idx}`, rawD: d, dx: 0, dy: 0 });
-        });
+      function toSVG(m, els) {
+        const creases = (m.creases || [])
+          .map(c => `<line x1="${c.x1}" y1="${c.y1}" x2="${c.x2}" y2="${c.y2}" stroke="#ff6a00" stroke-width="1.4" stroke-dasharray="5,3" />`)
+          .join('');
+        const paths = (els || [])
+          .map(e => `<g data-id="${e.id}" transform="translate(${e.dx || 0},${e.dy || 0})"><path d="${e.d || e.rawD || ''}" fill="rgba(255,106,0,0.04)" stroke="#eef2f7" stroke-width="1.8" /></g>`)
+          .join('');
+        return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="-12 -12 ${m.w + 24} ${m.h + 24}"><g>${paths}</g><g>${creases}</g></svg>`;
       }
-      if (!imported.length && (ext === 'pdf' || ext === 'ai')) {
-        const matches = [...text.matchAll(/([\d.-]+)\s+([\d.-]+)\s+m([\s\S]{1,600}?)([ShfsB])/g)];
-        matches.slice(0, 120).forEach((m, idx) => {
-          let pathD = `M ${parseFloat(m[1])} ${parseFloat(m[2])}`;
-          [...m[3].matchAll(/([\d.-]+)\s+([\d.-]+)\s+l/g)].forEach(lo => {
-            pathD += ` L ${parseFloat(lo[1])} ${parseFloat(lo[2])}`;
+
+      class Preview3D {
+        constructor(box) {
+          this.box = box;
+          this.canvas = document.createElement('canvas');
+          this.ctx = this.canvas.getContext('2d');
+          box.innerHTML = '';
+          box.appendChild(this.canvas);
+          this.rotX = 0.4;
+          this.rotY = -0.55;
+          this.zoom = 1;
+          this.fold = 1;
+          this.params = null;
+          this.imgs = {};
+          this._bind();
+          this.resize();
+          window.addEventListener('resize', () => this.resize());
+        }
+        _bind() {
+          let drag = false, lx = 0, ly = 0;
+          this.canvas.onpointerdown = e => { drag = true; lx = e.clientX; ly = e.clientY; this.canvas.setPointerCapture(e.pointerId); };
+          this.canvas.onpointermove = e => {
+            if (!drag) return;
+            this.rotY += (e.clientX - lx) * 0.012;
+            this.rotX = Math.max(-1.2, Math.min(1.2, this.rotX + (e.clientY - ly) * 0.012));
+            lx = e.clientX; ly = e.clientY;
+            this.draw();
+          };
+          this.canvas.onpointerup = () => { drag = false; };
+          this.canvas.onwheel = e => {
+            e.preventDefault();
+            this.zoom = Math.max(0.5, Math.min(2.2, this.zoom - e.deltaY * 0.001));
+            this.draw();
+          };
+        }
+        resize() {
+          const w = this.box.clientWidth || 500;
+          const h = this.box.clientHeight || 260;
+          this.canvas.width = w;
+          this.canvas.height = h;
+          this.draw();
+        }
+        setTextures(tex) {
+          this.imgs = {};
+          Object.entries(tex || {}).forEach(([k, src]) => {
+            if (!src) return;
+            const img = new Image();
+            img.onload = () => { this.imgs[k] = img; this.draw(); };
+            img.src = src;
           });
-          if (pathD.includes(' L ')) imported.push({ id: `vec-${Date.now()}-${idx}`, rawD: pathD, dx: 0, dy: 0 });
-        });
-      }
-      return imported;
-    }
+          this.draw();
+        }
+        update(params, fold) {
+          this.params = params;
+          this.fold = fold;
+          this.draw();
+        }
+        _proj(x, y, z, cx, cy, sc) {
+          const cy1 = Math.cos(this.rotY), sy1 = Math.sin(this.rotY);
+          const x1 = x * cy1 - z * sy1, z1 = x * sy1 + z * cy1;
+          const cx1 = Math.cos(this.rotX), sx1 = Math.sin(this.rotX);
+          const y2 = y * cx1 - z1 * sx1, z2 = y * sx1 + z1 * cx1;
+          return { x: cx + x1 * sc, y: cy - y2 * sc, z: z2 };
+        }
+        draw() {
+          const ctx = this.ctx;
+          const w = this.canvas.width || 500, h = this.canvas.height || 260;
+          ctx.clearRect(0, 0, w, h);
+          ctx.fillStyle = '#0b0d12';
+          ctx.fillRect(0, 0, w, h);
+          if (!this.params) return;
 
-    // عارض مجسم ثلاثي الأبعاد مدمج (Software / 2D-3D Isometric Projection Canvas بدون اعتماد خارجي)
-    class BoxViewer3D {
-      constructor(container) {
-        this.container = container;
-        this.canvas = document.createElement('canvas');
-        this.ctx = this.canvas.getContext('2d');
-        this.container.innerHTML = '';
-        this.container.appendChild(this.canvas);
+          const L = Number(this.params.L) || 280;
+          const W = Number(this.params.W) || 60;
+          const H = Number(this.params.H) || 315;
+          const G = Number(this.params.G) || 0;
+          const f = this.fold;
+          const sc = (Math.min(w, h) * 0.42 / Math.max(L, W, H, 120)) * this.zoom;
+          const cx = w / 2, cy = h / 2;
 
-        this.faceTextures = {};
-        this.loadedImages = {};
-        this.currentParams = null;
-        this.foldAmount = 1.0;
+          const mapF = {};
+          (this.params.folds || []).forEach(x => { mapF[x.id] = x.dir; });
+          const ang = (id) => ((mapF[id] === 'out' ? -1 : 1) * (Math.PI / 2) * f);
 
-        this.rotX = 0.42;
-        this.rotY = -0.58;
-        this.zoom = 1.0;
+          const f1 = { x: -L / 2, y: -H / 2, z: W / 2 };
+          const f2 = { x: L / 2, y: -H / 2, z: W / 2 };
+          const f3 = { x: L / 2, y: H / 2, z: W / 2 };
+          const f4 = { x: -L / 2, y: H / 2, z: W / 2 };
 
-        this._bindEvents();
-        this.resize();
-        window.addEventListener('resize', () => this.resize());
-      }
+          const a1 = ang('p1');
+          const r2 = { x: f2.x + W * Math.cos(a1), y: -H / 2, z: f2.z - W * Math.sin(a1) };
+          const r3 = { x: f3.x + W * Math.cos(a1), y: H / 2, z: f3.z - W * Math.sin(a1) };
 
-      _bindEvents() {
-        let dragging = false, lastX = 0, lastY = 0;
-        this.canvas.addEventListener('pointerdown', (e) => {
-          dragging = true;
-          lastX = e.clientX;
-          lastY = e.clientY;
-          this.canvas.setPointerCapture(e.pointerId);
-        });
-        this.canvas.addEventListener('pointermove', (e) => {
-          if (!dragging) return;
-          this.rotY += (e.clientX - lastX) * 0.012;
-          this.rotX = Math.max(-1.3, Math.min(1.3, this.rotX + (e.clientY - lastY) * 0.012));
-          lastX = e.clientX;
-          lastY = e.clientY;
-          this.render();
-        });
-        this.canvas.addEventListener('pointerup', (e) => {
-          dragging = false;
-          try { this.canvas.releasePointerCapture(e.pointerId); } catch (_) {}
-        });
-        this.canvas.addEventListener('wheel', (e) => {
-          e.preventDefault();
-          this.zoom = Math.max(0.45, Math.min(2.4, this.zoom - e.deltaY * 0.001));
-          this.render();
-        }, { passive: false });
-      }
+          const a2 = a1 + ang('p2');
+          const b2 = { x: r2.x + L * Math.cos(a2), y: -H / 2, z: r2.z - L * Math.sin(a2) };
+          const b3 = { x: r3.x + L * Math.cos(a2), y: H / 2, z: r3.z - L * Math.sin(a2) };
 
-      resize() {
-        const w = this.container.clientWidth || 640;
-        const h = this.container.clientHeight || 340;
-        const dpr = Math.min(window.devicePixelRatio || 1, 2);
-        this.canvas.width = Math.max(1, Math.floor(w * dpr));
-        this.canvas.height = Math.max(1, Math.floor(h * dpr));
-        this.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-        this.render();
-      }
+          const a3 = a2 + ang('p3');
+          const l2 = { x: b2.x + W * Math.cos(a3), y: -H / 2, z: b2.z - W * Math.sin(a3) };
+          const l3 = { x: b3.x + W * Math.cos(a3), y: H / 2, z: b3.z - W * Math.sin(a3) };
 
-      setFaceTextures(textures = {}) {
-        this.faceTextures = textures || {};
-        this.loadedImages = {};
-        Object.entries(this.faceTextures).forEach(([k, src]) => {
-          if (!src) return;
-          const img = new Image();
-          img.onload = () => {
-            this.loadedImages[k] = img;
-            this.render();
+          const quads = [];
+          const pushQ = (pts, col, lbl, key) => {
+            const p = pts.map(pt => this._proj(pt.x, pt.y, pt.z, cx, cy, sc));
+            quads.push({ p, col, lbl, z: (p[0].z + p[1].z + p[2].z + p[3].z) / 4, img: this.imgs[key] });
           };
-          img.src = src;
-        });
-        this.render();
-      }
+          pushQ([f1, f2, f3, f4], '#2b3446', 'FRONT', 'front');
+          pushQ([f2, r2, r3, f3], '#202836', 'RIGHT', 'right');
+          pushQ([r2, b2, b3, r3], '#283142', 'BACK', 'back');
+          pushQ([b2, l2, l3, b3], '#202836', 'LEFT', 'left');
+          if (G > 0) {
+            const ag = a3 + ang('glue');
+            const g2 = { x: l2.x + G * Math.cos(ag), y: -H / 2 + 4, z: l2.z - G * Math.sin(ag) };
+            const g3 = { x: l3.x + G * Math.cos(ag), y: H / 2 - 4, z: l3.z - G * Math.sin(ag) };
+            pushQ([l2, g2, g3, l3], '#463323', 'GLUE', 'glue');
+          }
 
-      updateBox(params, foldAmount = 1.0) {
-        this.currentParams = params;
-        this.foldAmount = foldAmount;
-        this.render();
-      }
-
-      _project(x, y, z, cx, cy, scale) {
-        const cosY = Math.cos(this.rotY), sinY = Math.sin(this.rotY);
-        const x1 = x * cosY - z * sinY;
-        const z1 = x * sinY + z * cosY;
-
-        const cosX = Math.cos(this.rotX), sinX = Math.sin(this.rotX);
-        const y2 = y * cosX - z1 * sinX;
-        const z2 = y * sinX + z1 * cosX;
-
-        const persp = 700 / (700 - z2 * 0.35);
-        return {
-          x: cx + x1 * scale * persp,
-          y: cy - y2 * scale * persp,
-          z: z2
-        };
-      }
-
-      _drawQuad(p1, p2, p3, p4, fillStyle, strokeStyle = '#ff6a00', label = '', img = null) {
-        const ctx = this.ctx;
-        ctx.save();
-        ctx.beginPath();
-        ctx.moveTo(p1.x, p1.y);
-        ctx.lineTo(p2.x, p2.y);
-        ctx.lineTo(p3.x, p3.y);
-        ctx.lineTo(p4.x, p4.y);
-        ctx.closePath();
-
-        if (img) {
-          ctx.clip();
-          const minX = Math.min(p1.x, p2.x, p3.x, p4.x);
-          const minY = Math.min(p1.y, p2.y, p3.y, p4.y);
-          const maxX = Math.max(p1.x, p2.x, p3.x, p4.x);
-          const maxY = Math.max(p1.y, p2.y, p3.y, p4.y);
-          ctx.drawImage(img, minX, minY, Math.max(1, maxX - minX), Math.max(1, maxY - minY));
-        } else {
-          ctx.fillStyle = fillStyle;
-          ctx.fill();
+          quads.sort((a, b) => a.z - b.z);
+          quads.forEach(q => {
+            ctx.save();
+            ctx.beginPath();
+            ctx.moveTo(q.p[0].x, q.p[0].y);
+            for (let i = 1; i < 4; i++) ctx.lineTo(q.p[i].x, q.p[i].y);
+            ctx.closePath();
+            if (q.img) {
+              ctx.clip();
+              const xs = q.p.map(pt => pt.x), ys = q.p.map(pt => pt.y);
+              ctx.drawImage(q.img, Math.min(...xs), Math.min(...ys), Math.max(1, Math.max(...xs) - Math.min(...xs)), Math.max(1, Math.max(...ys) - Math.min(...ys)));
+            } else {
+              ctx.fillStyle = q.col;
+              ctx.fill();
+            }
+            ctx.strokeStyle = '#ff6a00';
+            ctx.lineWidth = 1.5;
+            ctx.stroke();
+            ctx.restore();
+          });
         }
-
-        ctx.strokeStyle = strokeStyle;
-        ctx.lineWidth = 1.6;
-        ctx.stroke();
-
-        if (label && !img) {
-          const mx = (p1.x + p2.x + p3.x + p4.x) / 4;
-          const my = (p1.y + p2.y + p3.y + p4.y) / 4;
-          ctx.fillStyle = 'rgba(238, 242, 247, 0.78)';
-          ctx.font = '11px "Segoe UI", Tahoma, sans-serif';
-          ctx.textAlign = 'center';
-          ctx.textBaseline = 'middle';
-          ctx.fillText(label, mx, my);
-        }
-        ctx.restore();
+        png() { return this.canvas.toDataURL('image/png'); }
       }
 
-      render() {
-        const ctx = this.ctx;
-        const w = this.container.clientWidth || 640;
-        const h = this.container.clientHeight || 340;
-        ctx.clearRect(0, 0, w, h);
-        ctx.fillStyle = '#0b0d12';
-        ctx.fillRect(0, 0, w, h);
+      const app = {
+        cat: 'boxes',
+        presetId: 'box-1',
+        params: defaultParams('boxes', CATS.boxes.items[0]),
+        els: [],
+        textures: {},
+        fold: 100,
+        undoStack: [],
+        redoStack: []
+      };
+      let model = buildModel(app.params);
+      app.els = JSON.parse(JSON.stringify(model.els));
+      const p3d = new Preview3D(document.getElementById('view3d-box'));
 
-        if (!this.currentParams) return;
-        const p = this.currentParams;
-        const L = Number(p.length) || Number(p.width) || 280;
-        const W = Number(p.width) || 60;
-        const H = Number(p.height) || 315;
-        const tuck = Number(p.tuckFlap) || 0;
-        const glue = Number(p.glueFlap) || 0;
-        const f = this.foldAmount;
-
-        const maxDim = Math.max(L, W, H, 120);
-        const scale = (Math.min(w, h) * 0.44 / maxDim) * this.zoom;
-        const cx = w * 0.5;
-        const cy = h * 0.54;
-
-        const foldsMap = {};
-        (p.folds || []).forEach(item => { foldsMap[item.id] = item; });
-        const angleFor = (id, def = 'in') => {
-          const dir = foldsMap[id]?.direction || def;
-          return (dir === 'out' ? -1 : 1) * (Math.PI / 2) * f;
-        };
-
-        // شبكة أرضية خفيفة
-        ctx.strokeStyle = '#181e2a';
-        ctx.lineWidth = 1;
-        for (let g = -4; g <= 4; g++) {
-          const a = this._project(g * 45, -H / 2 - 15, -180, cx, cy, scale);
-          const b = this._project(g * 45, -H / 2 - 15, 180, cx, cy, scale);
-          ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
-        }
-
-        // اللوح الأمامي (Front L1)
-        const f1 = { x: -L / 2, y: -H / 2, z: W / 2 };
-        const f2 = { x: L / 2, y: -H / 2, z: W / 2 };
-        const f3 = { x: L / 2, y: H / 2, z: W / 2 };
-        const f4 = { x: -L / 2, y: H / 2, z: W / 2 };
-
-        // اللوح الأيمن (Right W) مطوي حول الحافة اليمنى للوح الأمامي
-        const a1 = angleFor('panel-1', 'in');
-        const r2 = { x: L / 2 + W * Math.cos(a1), y: -H / 2, z: W / 2 - W * Math.sin(a1) };
-        const r3 = { x: L / 2 + W * Math.cos(a1), y: H / 2, z: W / 2 - W * Math.sin(a1) };
-
-        // اللوح الخلفي (Back L2) مطوي من نهاية اللوح الأيمن
-        const a2 = a1 + angleFor('panel-2', 'in');
-        const b2 = { x: r2.x + L * Math.cos(a2), y: -H / 2, z: r2.z - L * Math.sin(a2) };
-        const b3 = { x: r3.x + L * Math.cos(a2), y: H / 2, z: r3.z - L * Math.sin(a2) };
-
-        // اللوح الأيسر (Left W2) مطوي من نهاية اللوح الخلفي
-        const a3 = a2 + angleFor('panel-3', 'in');
-        const l2 = { x: b2.x + W * Math.cos(a3), y: -H / 2, z: b2.z - W * Math.sin(a3) };
-        const l3 = { x: b3.x + W * Math.cos(a3), y: H / 2, z: b3.z - W * Math.sin(a3) };
-
-        const quads = [];
-        const addQuad = (pts, color, label, faceKey) => {
-          const pPts = pts.map(pt => this._project(pt.x, pt.y, pt.z, cx, cy, scale));
-          const avgZ = pPts.reduce((s, item) => s + item.z, 0) / pPts.length;
-          quads.push({ pPts, color, label, avgZ, img: faceKey ? this.loadedImages[faceKey] : null });
-        };
-
-        addQuad([f1, f2, f3, f4], '#2a3344', 'FRONT (L)', 'front');
-        addQuad([f2, r2, r3, f3], '#202735', 'RIGHT (W)', 'right');
-        addQuad([r2, b2, b3, r3], '#283142', 'BACK (L)', 'back');
-        addQuad([b2, l2, l3, b3], '#202735', 'LEFT (W)', 'left');
-
-        if (glue > 0) {
-          const aGlue = a3 + angleFor('glue-crease', p.glueDirection || 'in');
-          const g2 = { x: l2.x + glue * Math.cos(aGlue), y: -H / 2 + 4, z: l2.z - glue * Math.sin(aGlue) };
-          const g3 = { x: l3.x + glue * Math.cos(aGlue), y: H / 2 - 4, z: l3.z - glue * Math.sin(aGlue) };
-          addQuad([l2, g2, g3, l3], '#463323', 'GLUE', 'glue');
-        }
-
-        if (tuck > 0) {
-          const topDir = foldsMap['top-tuck']?.direction || 'in';
-          const topAng = (topDir === 'out' ? -1 : 1) * (Math.PI / 2) * f;
-          const tz = W / 2 - tuck * Math.sin(topAng);
-          const ty = H / 2 + tuck * Math.cos(topAng);
-          addQuad([f4, f3, { x: L / 2, y: ty, z: tz }, { x: -L / 2, y: ty, z: tz }], 'rgba(255,106,0,0.45)', 'TOP');
-
-          const botDir = foldsMap['bottom-tuck']?.direction || 'in';
-          const botAng = (botDir === 'out' ? 1 : -1) * (Math.PI / 2) * f;
-          const bz = W / 2 - tuck * Math.sin(botAng);
-          const by = -H / 2 - tuck * Math.cos(botAng);
-          addQuad([{ x: -L / 2, y: by, z: bz }, { x: L / 2, y: by, z: bz }, f2, f1], 'rgba(217,88,0,0.45)', 'BOTTOM');
-        }
-
-        quads.sort((a, b) => a.avgZ - b.avgZ);
-        quads.forEach(q => this._drawQuad(q.pPts[0], q.pPts[1], q.pPts[2], q.pPts[3], q.color, '#ff6a00', q.label, q.img));
+      function snap() {
+        app.undoStack.push(JSON.stringify({ cat: app.cat, presetId: app.presetId, params: app.params, els: app.els, textures: app.textures }));
+        app.redoStack = [];
       }
 
-      capturePNG() {
-        this.render();
-        return this.canvas.toDataURL('image/png');
+      function renderAll() {
+        model = buildModel(app.params);
+        if (!app.els.length) app.els = JSON.parse(JSON.stringify(model.els));
+        document.getElementById('active-name').textContent = app.params.name;
+        document.getElementById('el-count').textContent = app.els.length;
+        document.getElementById('dim-l').value = app.params.L;
+        document.getElementById('dim-w').value = app.params.W;
+        document.getElementById('dim-h').value = app.params.H;
+        document.getElementById('dim-t').value = app.params.T;
+        document.getElementById('dim-g').value = app.params.G;
+        document.getElementById('dim-tk').value = app.params.TK;
+        renderDieline();
+        renderFolds();
+        p3d.setTextures(app.textures);
+        p3d.update(app.params, app.fold / 100);
       }
-    }
 
-    const state = {
-      category: 'boxes',
-      selectedPresetId: 'box-1',
-      params: createDefaultParams('boxes', CATEGORIES.boxes.items[0]),
-      elements: [],
-      faceTextures: {},
-      foldPercent: 100,
-      history: [],
-      redoStack: []
-    };
-
-    let model = buildDielineModel(state.params);
-    state.elements = JSON.parse(JSON.stringify(model.elements));
-    const viewer = new BoxViewer3D(document.getElementById('viewer3d-wrap'));
-
-    function pushHistory() {
-      state.history.push(JSON.stringify({
-        category: state.category,
-        selectedPresetId: state.selectedPresetId,
-        params: state.params,
-        elements: state.elements,
-        faceTextures: state.faceTextures
-      }));
-      if (state.history.length > 40) state.history.shift();
-      state.redoStack = [];
-    }
-
-    function rebuildAll() {
-      model = buildDielineModel(state.params);
-      if (!state.elements.length) state.elements = JSON.parse(JSON.stringify(model.elements));
-      renderDieline();
-      renderFoldsInspector();
-      syncDimensionInputs();
-      viewer.setFaceTextures(state.faceTextures);
-      viewer.updateBox(state.params, state.foldPercent / 100);
-      document.getElementById('active-title').textContent = state.params.presetName || '';
-      document.getElementById('el-count').textContent = state.elements.length;
-    }
-
-    function renderCategories() {
-      const wrap = document.getElementById('category-tabs');
-      wrap.innerHTML = '';
-      Object.entries(CATEGORIES).forEach(([key, cat]) => {
-        const btn = document.createElement('button');
-        btn.type = 'button';
-        btn.className = `tab-btn ${state.category === key ? 'active' : ''}`;
-        btn.textContent = cat.label;
-        btn.onclick = () => {
-          pushHistory();
-          state.category = key;
-          const first = cat.items[0];
-          state.selectedPresetId = first.id;
-          state.params = createDefaultParams(key, first);
-          state.elements = [];
-          renderCategories();
-          renderPresets();
-          rebuildAll();
-          showToast(`تم اختيار قسم: ${cat.label}`);
-        };
-        wrap.appendChild(btn);
-      });
-    }
-
-    function renderPresets() {
-      const q = (document.getElementById('preset-search').value || '').trim().toLowerCase();
-      const items = (CATEGORIES[state.category]?.items || []).filter(it => !q || it.name.toLowerCase().includes(q));
-      document.getElementById('preset-count').textContent = items.length;
-      const list = document.getElementById('preset-list');
-      list.innerHTML = '';
-      items.forEach(item => {
-        const div = document.createElement('div');
-        div.className = `preset-item ${state.selectedPresetId === item.id ? 'active' : ''}`;
-        div.textContent = item.name;
-        div.onclick = () => {
-          pushHistory();
-          state.selectedPresetId = item.id;
-          state.params = createDefaultParams(state.category, item);
-          state.elements = [];
-          renderPresets();
-          rebuildAll();
-          showToast(`تم تحميل: ${item.name}`);
-        };
-        list.appendChild(div);
-      });
-    }
-
-    function syncDimensionInputs() {
-      document.getElementById('inp-length').value = state.params.length ?? state.params.width ?? 100;
-      document.getElementById('inp-width').value = state.params.width ?? 60;
-      document.getElementById('inp-height').value = state.params.height ?? 100;
-      document.getElementById('inp-thickness').value = state.params.thickness ?? 0.5;
-      document.getElementById('inp-glue').value = state.params.glueFlap ?? 0;
-      document.getElementById('inp-tuck').value = state.params.tuckFlap ?? 0;
-    }
-
-    function renderFoldsInspector() {
-      const list = document.getElementById('folds-list');
-      list.innerHTML = '';
-      (state.params.folds || []).forEach(fold => {
-        const row = document.createElement('div');
-        row.className = 'fold-row';
-        const span = document.createElement('span');
-        span.textContent = fold.label;
-        const btn = document.createElement('button');
-        btn.type = 'button';
-        const isOut = fold.direction === 'out';
-        btn.className = `dir-btn ${isOut ? 'is-out' : ''}`;
-        btn.textContent = isOut ? 'للخارج (OUT)' : 'للداخل (IN)';
-        btn.onclick = () => {
-          pushHistory();
-          fold.direction = isOut ? 'in' : 'out';
-          if (fold.kind === 'glue') state.params.glueDirection = fold.direction;
-          rebuildAll();
-          showToast(`تم تغيير اتجاه ${fold.label}`);
-        };
-        row.appendChild(span);
-        row.appendChild(btn);
-        list.appendChild(row);
-      });
-    }
-
-    function renderFacesInspector() {
-      const list = document.getElementById('faces-list');
-      list.innerHTML = '';
-      FACE_KEYS.forEach(f => {
-        const row = document.createElement('div');
-        row.className = 'face-row';
-        const span = document.createElement('span');
-        span.textContent = state.faceTextures[f.key] ? `${f.label} ✓` : f.label;
-        const input = document.createElement('input');
-        input.type = 'file';
-        input.accept = 'image/*';
-        input.style.width = '115px';
-        input.style.fontSize = '10px';
-        input.onchange = (e) => {
-          const file = e.target.files?.[0];
-          if (!file) return;
-          const reader = new FileReader();
-          reader.onload = () => {
-            pushHistory();
-            state.faceTextures[f.key] = reader.result;
-            renderFacesInspector();
-            viewer.setFaceTextures(state.faceTextures);
-            showToast(`تم تحميل صورة ${f.label}`);
+      function renderTabs() {
+        const box = document.getElementById('cat-tabs');
+        box.innerHTML = '';
+        Object.entries(CATS).forEach(([k, v]) => {
+          const b = document.createElement('button');
+          b.type = 'button';
+          b.className = 'tab-btn' + (app.cat === k ? ' active' : '');
+          b.textContent = v.label;
+          b.onclick = () => {
+            snap();
+            app.cat = k;
+            app.presetId = v.items[0].id;
+            app.params = defaultParams(k, v.items[0]);
+            app.els = [];
+            renderTabs();
+            renderPresets();
+            renderAll();
+            toast('تم التبديل إلى ' + v.label);
           };
-          reader.readAsDataURL(file);
+          box.appendChild(b);
+        });
+      }
+
+      function renderPresets() {
+        const q = (document.getElementById('preset-search').value || '').trim().toLowerCase();
+        const list = CATS[app.cat].items.filter(x => !q || x.name.toLowerCase().includes(q));
+        document.getElementById('preset-count').textContent = list.length;
+        const box = document.getElementById('preset-list');
+        box.innerHTML = '';
+        list.forEach(item => {
+          const div = document.createElement('div');
+          div.className = 'preset-item' + (app.presetId === item.id ? ' active' : '');
+          div.textContent = item.name;
+          div.onclick = () => {
+            snap();
+            app.presetId = item.id;
+            app.params = defaultParams(app.cat, item);
+            app.els = [];
+            renderPresets();
+            renderAll();
+            toast('تم تحميل ' + item.name);
+          };
+          box.appendChild(div);
+        });
+      }
+
+      function renderFolds() {
+        const box = document.getElementById('folds-box');
+        box.innerHTML = '';
+        (app.params.folds || []).forEach(f => {
+          const row = document.createElement('div');
+          row.className = 'row-item';
+          const sp = document.createElement('span');
+          sp.textContent = f.label;
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          const isOut = f.dir === 'out';
+          btn.className = 'dir-btn' + (isOut ? ' out' : '');
+          btn.textContent = isOut ? 'للخارج (OUT)' : 'للداخل (IN)';
+          btn.onclick = () => {
+            snap();
+            f.dir = isOut ? 'in' : 'out';
+            renderAll();
+          };
+          row.appendChild(sp);
+          row.appendChild(btn);
+          box.appendChild(row);
+        });
+      }
+
+      function renderFaces() {
+        const box = document.getElementById('faces-box');
+        box.innerHTML = '';
+        FACES.forEach(fc => {
+          const row = document.createElement('div');
+          row.className = 'row-item';
+          const sp = document.createElement('span');
+          sp.textContent = fc.label + (app.textures[fc.key] ? ' ✓' : '');
+          const inp = document.createElement('input');
+          inp.type = 'file';
+          inp.accept = 'image/*';
+          inp.style.width = '110px';
+          inp.style.fontSize = '10px';
+          inp.onchange = e => {
+            const file = e.target.files && e.target.files[0];
+            if (!file) return;
+            const r = new FileReader();
+            r.onload = () => {
+              snap();
+              app.textures[fc.key] = r.result;
+              renderFaces();
+              p3d.setTextures(app.textures);
+              toast('تم تحميل صورة ' + fc.label);
+            };
+            r.readAsDataURL(file);
+          };
+          row.appendChild(sp);
+          row.appendChild(inp);
+          box.appendChild(row);
+        });
+      }
+
+      function renderDieline() {
+        const box = document.getElementById('dieline-box');
+        box.innerHTML = toSVG(model, app.els);
+        let dragEl = null, sx = 0, sy = 0, ox = 0, oy = 0;
+        box.querySelectorAll('[data-id]').forEach(node => {
+          const el = app.els.find(x => x.id === node.getAttribute('data-id'));
+          if (!el) return;
+          node.style.cursor = 'move';
+          node.onpointerdown = e => {
+            e.stopPropagation();
+            dragEl = el; sx = e.clientX; sy = e.clientY; ox = el.dx || 0; oy = el.dy || 0;
+            node.setPointerCapture(e.pointerId);
+          };
+          node.onpointermove = e => {
+            if (dragEl !== el) return;
+            el.dx = +(ox + (e.clientX - sx) * 0.7).toFixed(1);
+            el.dy = +(oy + (e.clientY - sy) * 0.7).toFixed(1);
+            node.setAttribute('transform', `translate(${el.dx},${el.dy})`);
+          };
+          node.onpointerup = () => { if (dragEl === el) { snap(); dragEl = null; } };
+        });
+      }
+
+      function dl(name, data, mime) {
+        const b = new Blob([data], { type: mime });
+        const u = URL.createObjectURL(b);
+        const a = document.createElement('a');
+        a.href = u; a.download = name; a.click();
+        setTimeout(() => URL.revokeObjectURL(u), 800);
+      }
+
+      document.getElementById('btn-apply-dims').onclick = () => {
+        snap();
+        app.params.L = parseFloat(document.getElementById('dim-l').value) || 280;
+        app.params.W = parseFloat(document.getElementById('dim-w').value) || 60;
+        app.params.H = parseFloat(document.getElementById('dim-h').value) || 315;
+        app.params.T = parseFloat(document.getElementById('dim-t').value) || 0.5;
+        app.params.G = parseFloat(document.getElementById('dim-g').value) || 0;
+        app.params.TK = parseFloat(document.getElementById('dim-tk').value) || 0;
+        app.els = [];
+        renderAll();
+        toast('تم تطبيق الأبعاد');
+      };
+
+      document.getElementById('btn-add-rect').onclick = () => {
+        snap();
+        const n = app.els.length + 1;
+        app.els.push({ id: 'rect-' + Date.now() + '-' + n, d: 'M 20 20 L 90 20 L 90 70 L 20 70 Z', dx: n * 8, dy: n * 6 });
+        document.getElementById('el-count').textContent = app.els.length;
+        renderDieline();
+        toast('تمت إضافة عنصر قص');
+      };
+
+      document.getElementById('btn-close-100').onclick = () => {
+        app.fold = 100;
+        document.getElementById('fold-range').value = 100;
+        document.getElementById('fold-label').textContent = '100%';
+        p3d.update(app.params, 1);
+      };
+
+      document.getElementById('btn-open-0').onclick = () => {
+        app.fold = 0;
+        document.getElementById('fold-range').value = 0;
+        document.getElementById('fold-label').textContent = '0%';
+        p3d.update(app.params, 0);
+      };
+
+      document.getElementById('fold-range').oninput = e => {
+        app.fold = Number(e.target.value) || 0;
+        document.getElementById('fold-label').textContent = app.fold + '%';
+        p3d.update(app.params, app.fold / 100);
+      };
+
+      document.getElementById('preset-search').oninput = renderPresets;
+      document.getElementById('btn-new').onclick = () => { snap(); app.params = defaultParams(app.cat, CATS[app.cat].items[0]); app.els = []; app.textures = {}; renderFaces(); renderAll(); toast('مشروع جديد'); };
+      document.getElementById('btn-save').onclick = () => { dl(app.cat + '.wpcad', JSON.stringify(app, null, 2), 'application/json'); toast('تم حفظ WPCAD'); };
+
+      const fOpen = document.getElementById('open-file');
+      document.getElementById('btn-open').onclick = () => fOpen.click();
+      fOpen.onchange = e => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        const r = new FileReader();
+        r.onload = () => {
+          try {
+            const d = JSON.parse(r.result);
+            snap();
+            app.cat = d.cat || 'boxes';
+            app.presetId = d.presetId || CATS[app.cat].items[0].id;
+            app.params = d.params || defaultParams(app.cat);
+            app.els = Array.isArray(d.els) ? d.els : [];
+            app.textures = d.textures || {};
+            renderTabs(); renderPresets(); renderFaces(); renderAll();
+            toast('تم فتح المشروع');
+          } catch (_) { toast('ملف غير صالح'); }
         };
-        row.appendChild(span);
-        row.appendChild(input);
-        list.appendChild(row);
-      });
-    }
-
-    function renderDieline() {
-      const wrap = document.getElementById('dieline-wrap');
-      wrap.innerHTML = modelToSVG(model, state.elements);
-      document.getElementById('el-count').textContent = state.elements.length;
-      const svgEl = wrap.querySelector('svg');
-      if (!svgEl) return;
-
-      let activeEl = null, activeNode = null, startX = 0, startY = 0, origDx = 0, origDy = 0, moved = false;
-
-      svgEl.querySelectorAll('[data-el-id]').forEach(node => {
-        const elId = node.getAttribute('data-el-id');
-        const item = state.elements.find(e => e.id === elId);
-        if (!item) return;
-        node.style.cursor = 'move';
-
-        node.addEventListener('pointerdown', (e) => {
-          e.stopPropagation();
-          activeEl = item;
-          activeNode = node;
-          startX = e.clientX;
-          startY = e.clientY;
-          origDx = item.dx || 0;
-          origDy = item.dy || 0;
-          moved = false;
-          node.setPointerCapture(e.pointerId);
-        });
-
-        node.addEventListener('pointermove', (e) => {
-          if (!activeEl || activeEl !== item) return;
-          moved = true;
-          item.dx = +(origDx + (e.clientX - startX) * 0.75).toFixed(1);
-          item.dy = +(origDy + (e.clientY - startY) * 0.75).toFixed(1);
-          node.setAttribute('transform', `translate(${item.dx}, ${item.dy})`);
-        });
-
-        node.addEventListener('pointerup', () => {
-          if (activeEl === item && moved) pushHistory();
-          activeEl = null;
-          activeNode = null;
-        });
-      });
-    }
-
-    function setFoldPercent(val) {
-      state.foldPercent = Math.max(0, Math.min(100, Number(val) || 0));
-      document.getElementById('fold-slider').value = state.foldPercent;
-      document.getElementById('fold-val').textContent = `${state.foldPercent}%`;
-      viewer.updateBox(state.params, state.foldPercent / 100);
-    }
-
-    function downloadTextFile(filename, content, mime = 'application/octet-stream') {
-      const blob = new Blob([content], { type: mime });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = filename;
-      a.click();
-      setTimeout(() => URL.revokeObjectURL(url), 1000);
-    }
-
-    document.getElementById('btn-apply-dims').onclick = () => {
-      pushHistory();
-      state.params.length = parseFloat(document.getElementById('inp-length').value) || 280;
-      state.params.width = parseFloat(document.getElementById('inp-width').value) || 60;
-      state.params.height = parseFloat(document.getElementById('inp-height').value) || 315;
-      state.params.thickness = parseFloat(document.getElementById('inp-thickness').value) || 0.5;
-      state.params.glueFlap = parseFloat(document.getElementById('inp-glue').value) || 0;
-      state.params.tuckFlap = parseFloat(document.getElementById('inp-tuck').value) || 0;
-      state.elements = [];
-      rebuildAll();
-      showToast('تم تطبيق الأبعاد وتحديث المخطط والمجسم');
-    };
-
-    document.getElementById('btn-add-rect').onclick = () => {
-      pushHistory();
-      const idx = state.elements.length + 1;
-      state.elements.push({
-        id: `custom-rect-${Date.now()}-${idx}`,
-        d: `M 40 40 L 110 40 L 110 90 L 40 90 Z`,
-        dx: (idx % 5) * 14,
-        dy: (idx % 4) * 12
-      });
-      renderDieline();
-      showToast('تمت إضافة مستطيل قص قابل للسحب');
-    };
-
-    document.getElementById('btn-reset-els').onclick = () => {
-      pushHistory();
-      state.elements = JSON.parse(JSON.stringify(buildDielineModel(state.params).elements));
-      renderDieline();
-      showToast('تمت إعادة ضبط عناصر المخطط');
-    };
-
-    document.getElementById('fold-slider').oninput = (e) => setFoldPercent(e.target.value);
-    document.getElementById('btn-close-box').onclick = () => { setFoldPercent(100); showToast('تم إغلاق العلبة 100%'); };
-    document.getElementById('btn-open-box').onclick = () => { setFoldPercent(0); showToast('تم فتح المخطط 0%'); };
-    document.getElementById('preset-search').oninput = renderPresets;
-
-    document.getElementById('btn-new').onclick = () => {
-      pushHistory();
-      state.params = createDefaultParams(state.category, CATEGORIES[state.category].items[0]);
-      state.elements = [];
-      state.faceTextures = {};
-      renderFacesInspector();
-      rebuildAll();
-      showToast('تم إنشاء مشروع جديد');
-    };
-
-    document.getElementById('btn-save').onclick = () => {
-      const payload = JSON.stringify({
-        version: '0.4.0',
-        savedAt: new Date().toISOString(),
-        params: state.params,
-        elements: state.elements,
-        faceTextures: state.faceTextures
-      }, null, 2);
-      downloadTextFile(`${state.category}-dieline.wpcad`, payload, 'application/json');
-      showToast('تم حفظ ملف المشروع WPCAD');
-    };
-
-    const openInput = document.getElementById('file-open-input');
-    document.getElementById('btn-open').onclick = () => openInput.click();
-    openInput.onchange = (e) => {
-      const file = e.target.files?.[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = () => {
-        try {
-          const data = JSON.parse(reader.result);
-          pushHistory();
-          if (data.params) state.params = data.params;
-          if (data.params?.category && CATEGORIES[data.params.category]) state.category = data.params.category;
-          state.elements = Array.isArray(data.elements) ? data.elements : [];
-          state.faceTextures = data.faceTextures || {};
-          renderCategories();
-          renderPresets();
-          renderFacesInspector();
-          rebuildAll();
-          showToast('تم فتح المشروع بنجاح');
-        } catch (_) {
-          showToast('تعذر قراءة ملف WPCAD');
-        }
+        r.readAsText(file);
+        fOpen.value = '';
       };
-      reader.readAsText(file);
-      openInput.value = '';
-    };
 
-    const importInput = document.getElementById('file-import-input');
-    document.getElementById('btn-import').onclick = () => importInput.click();
-    importInput.onchange = (e) => {
-      const file = e.target.files?.[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = () => {
-        const parsed = parseVectorImport(file.name, String(reader.result || ''));
-        if (parsed.length) {
-          pushHistory();
-          state.elements = [...state.elements, ...parsed];
-          renderDieline();
-          showToast(`تم استيراد ${parsed.length} عنصر`);
-        } else {
-          showToast('لم يتم العثور على مسارات قابلة للاستيراد في الملف');
-        }
+      const fImp = document.getElementById('import-file');
+      document.getElementById('btn-import').onclick = () => fImp.click();
+      fImp.onchange = e => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        const r = new FileReader();
+        r.onload = () => {
+          const txt = String(r.result || '');
+          const added = [];
+          const doc = new DOMParser().parseFromString(txt, 'image/svg+xml');
+          doc.querySelectorAll('path,rect,line,polygon,circle').forEach((node, i) => {
+            let d = node.getAttribute('d') || '';
+            if (!d && node.tagName.toLowerCase() === 'rect') {
+              const x = +node.getAttribute('x') || 0, y = +node.getAttribute('y') || 0, w = +node.getAttribute('width') || 0, h = +node.getAttribute('height') || 0;
+              if (w && h) d = `M ${x} ${y} L ${x+w} ${y} L ${x+w} ${y+h} L ${x} ${y+h} Z`;
+            }
+            if (d) added.push({ id: 'imp-' + Date.now() + '-' + i, d, dx: 0, dy: 0 });
+          });
+          if (added.length) {
+            snap();
+            app.els = app.els.concat(added);
+            renderAll();
+            toast('تم استيراد ' + added.length + ' عنصر');
+          } else {
+            toast('لم يتم العثور على مسارات متجهة');
+          }
+        };
+        r.readAsText(file);
+        fImp.value = '';
       };
-      reader.readAsText(file);
-      importInput.value = '';
-    };
 
-    document.getElementById('btn-export-svg').onclick = () => {
-      downloadTextFile('dieline-export.svg', modelToSVG(model, state.elements), 'image/svg+xml');
-      showToast('تم تصدير ملف SVG');
-    };
+      document.getElementById('btn-export-svg').onclick = () => { dl('dieline.svg', toSVG(model, app.els), 'image/svg+xml'); toast('تم تصدير SVG'); };
+      document.getElementById('btn-export-png').onclick = () => {
+        const a = document.createElement('a');
+        a.href = p3d.png(); a.download = 'preview-3d.png'; a.click();
+        toast('تم تصدير PNG');
+      };
 
-    document.getElementById('btn-export-png').onclick = () => {
-      const dataUrl = viewer.capturePNG();
-      const a = document.createElement('a');
-      a.href = dataUrl;
-      a.download = 'box-preview-3d.png';
-      a.click();
-      showToast('تم تصدير لقطة PNG ثلاثية الأبعاد');
-    };
+      document.getElementById('btn-undo').onclick = () => {
+        if (!app.undoStack.length) return;
+        app.redoStack.push(JSON.stringify({ cat: app.cat, presetId: app.presetId, params: app.params, els: app.els, textures: app.textures }));
+        Object.assign(app, JSON.parse(app.undoStack.pop()));
+        renderTabs(); renderPresets(); renderFaces(); renderAll();
+        toast('تراجع');
+      };
 
-    document.getElementById('btn-undo').onclick = () => {
-      if (!state.history.length) return;
-      state.redoStack.push(JSON.stringify({
-        category: state.category,
-        selectedPresetId: state.selectedPresetId,
-        params: state.params,
-        elements: state.elements,
-        faceTextures: state.faceTextures
-      }));
-      Object.assign(state, JSON.parse(state.history.pop()));
-      renderCategories();
+      document.getElementById('btn-redo').onclick = () => {
+        if (!app.redoStack.length) return;
+        app.undoStack.push(JSON.stringify({ cat: app.cat, presetId: app.presetId, params: app.params, els: app.els, textures: app.textures }));
+        Object.assign(app, JSON.parse(app.redoStack.pop()));
+        renderTabs(); renderPresets(); renderFaces(); renderAll();
+        toast('إعادة');
+      };
+
+      renderTabs();
       renderPresets();
-      renderFacesInspector();
-      rebuildAll();
-      showToast('تم التراجع');
-    };
-
-    document.getElementById('btn-redo').onclick = () => {
-      if (!state.redoStack.length) return;
-      state.history.push(JSON.stringify({
-        category: state.category,
-        selectedPresetId: state.selectedPresetId,
-        params: state.params,
-        elements: state.elements,
-        faceTextures: state.faceTextures
-      }));
-      Object.assign(state, JSON.parse(state.redoStack.pop()));
-      renderCategories();
-      renderPresets();
-      renderFacesInspector();
-      rebuildAll();
-      showToast('تمت الإعادة');
-    };
-
-    renderCategories();
-    renderPresets();
-    renderFacesInspector();
-    rebuildAll();
+      renderFaces();
+      renderAll();
+    })();
   </script>
 </body>
 </html>
